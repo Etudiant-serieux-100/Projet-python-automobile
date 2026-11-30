@@ -4,6 +4,8 @@ from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO
 )
 
+from model.moteur import EngineSynth
+
 
 class Car:
 
@@ -18,21 +20,31 @@ class Car:
         self.angle: float = 0.0
         self.terrain = terrain
         self.sprite = self.build_sprite()
+        self.engine_synth = EngineSynth(sample_rate=44100, cylinders=4)  # Initialisation du moteur synthétique
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.terrain[2]
+        self.engine_synth.set_state(rpm=self.engine_synth.rpm, throttle=self.engine_synth.throttle + 0.04)
 
     def brake(self) -> None:
         self.speed -= (CAR_ACCELERATION * self.terrain[2] * 1.5) if self.speed > 0 else CAR_ACCELERATION * self.terrain[2]  # Freinage plus efficace que l'accélération
 
     def turn_left(self) -> None:
-        self.streering_angle = self.terrain[0] * 10
+        self.streering_angle =  10
 
     def turn_right(self) -> None:
-        self.streering_angle = -10 * self.terrain[0]
+        self.streering_angle = -10 
 
+    def calcul_angle_adjustment(self) -> float:
+        # Calculer l'angle de rotation en fonction de la vitesse et de l'angle de braquage
+        x = self.terrain[0] * self.streering_angle * (self.speed / STREER_SPEED_RATIO)
+        if abs(x) < 6:
+            return x
+        else:
+            return self.terrain[0] *6 if x > 0 else self.terrain[0] *(-6)
+        return self.streering_angle * (self.speed / STREER_SPEED_RATIO)
     def update_position(self) -> None:
-        self.angle -= self.streering_angle * (self.speed / STREER_SPEED_RATIO)  # Ajuster la vitesse de rotation en fonction de la vitesse
+        self.angle -= self.calcul_angle_adjustment()  # Ajuster la vitesse de rotation en fonction de la vitesse
         # self.speed_angle += (-1 + math.exp(abs(self.angle - self.speed_angle))) * (1 if self.speed_angle < self.angle else -1)
         #self.speed_angle += math.log(1 + abs(self.angle - self.speed_angle)) * (1 if self.speed_angle < self.angle else -1)
         
@@ -45,12 +57,18 @@ class Car:
         self.y += self.speed * math.sin(math.radians(self.speed_angle))
         
         self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
-        
+        if abs(self.speed) < 0.01:
+            self.speed = 0.0  # Arrêter complètement la voiture si la vitesse est très faible
+
         #self.angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
         #self.speed_angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
         
         self.streering_angle = 0  # Réinitialiser l'angle de braquage après chaque mise à jour
         self.drift = -300 + self.speed * self.terrain[3]  # Déterminer du degré de drift en fonction de la vitesse et du seuil de drift du terrain
+
+        self.engine_synth.set_state(rpm=self.speed*1000, throttle=self.engine_synth.throttle - 0.02)  
+        # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
+        #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)

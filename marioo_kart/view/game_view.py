@@ -1,4 +1,5 @@
 import pygame
+
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
@@ -48,6 +49,8 @@ class GameView:
                 self.screen.blit(
                     sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
 
+        texte_surface = pygame.font.SysFont("Arial", 24).render(f" {model.car.engine_synth.throttle}", True, (255, 255, 255))
+        self.screen.blit(texte_surface, (20, 20))
         if model.circuit is None:
             return
         surf, rect = model.car.get_rotated_sprite()

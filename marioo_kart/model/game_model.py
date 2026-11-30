@@ -1,4 +1,5 @@
 from constants import GameState, GRID_ROWS, GRID_COLS
+from model.moteur import EngineSynth
 from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
@@ -18,7 +19,14 @@ class GameModel:
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        self.car = Car(7, 1, 0.0, BITUME)
+        if self.car is not None:
+            self.car.engine_synth.stop_moteur()
+        self.car = Car(7, 1, 0.0, TERRE)
+        self.car.engine_synth.demmarer_moteur()
+
+    def stop_engine(self) -> None:
+        if self.car is not None and hasattr(self.car, "engine_synth"):
+            self.car.engine_synth.stop_moteur()
 
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
