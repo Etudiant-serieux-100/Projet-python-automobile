@@ -2,7 +2,7 @@ import pygame
 import sys
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
-    GameState
+    GameState, Circuit_levels
 )
 from model.game_model import GameModel
 from view.game_view import GameView
@@ -53,19 +53,20 @@ class GameController:
             return
 
         p1_input = self.input_handler.get_inputs()
-        car = self.model.car
-        self.apply_input(car, p1_input)
+        cars = self.model.cars
+        self.apply_input(cars, p1_input)
         self.model.update()
 
-    def apply_input(self, car, player_input) -> None:
-        if player_input['accelerate']:
-            car.accelerate()
-        if player_input['brake']:
-            car.brake()
-        if player_input['turn_left']:
-            car.turn_left()
-        if player_input['turn_right']:
-            car.turn_right()
+    def apply_input(self, cars, player_input) -> None:
+        for car in cars:
+            if player_input['accelerate']:
+                car.accelerate()
+            if player_input['brake']:
+                car.brake()
+            if player_input['turn_left']:
+                car.turn_left()
+            if player_input['turn_right']:
+                car.turn_right()
 
     def render(self) -> None:
         self.view.draw(self.model)

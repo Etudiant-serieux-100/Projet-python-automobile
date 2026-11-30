@@ -43,15 +43,18 @@ class GameView:
 
     def _draw_racing(self, model: GameModel) -> None:
 
-        for row_idx, row in enumerate(model.circuit.grid):
+
+        for car in model.cars:
+
+            texte_surface = pygame.font.SysFont("Arial", 24).render(f" {car.x} , {car.y} ", True, (255, 255, 255))
+            self.screen.blit(texte_surface, (20, 20))
+            if model.circuit is None:
+                return
+            surf, rect = car.get_rotated_sprite()
+            self.screen.blit(surf, rect)
+
+    """ for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
                 sprite = tile.get_sprite(TILE_SIZE)
                 self.screen.blit(
-                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
-
-        texte_surface = pygame.font.SysFont("Arial", 24).render(f" {model.car.engine_synth.throttle}", True, (255, 255, 255))
-        self.screen.blit(texte_surface, (20, 20))
-        if model.circuit is None:
-            return
-        surf, rect = model.car.get_rotated_sprite()
-        self.screen.blit(surf, rect)
+                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))"""

@@ -1,26 +1,19 @@
-from model.road_tile import RoadTile
-from constants import TILE_SIZE
+from constants import Grids, Spawning_points
+import numpy as np
 
 
 class Circuit:
 
-    def __init__(self,  grid: list[list[RoadTile]]):
-        self.grid = grid
-        self.rows = len(grid)
-        self.cols = len(grid[0]) if grid else 0
+    def __init__(self,  
+                 grid: np.ndarray = Grids.GRID_DE_TEST,
+                 spawn_points: list[tuple[int, int, float]] = Spawning_points.SPAWN_POINTS_DE_TEST):
+        
+        arr = np.asarray(grid)
+        if arr.ndim != 2:
+            raise ValueError(f"grid doit être un tableau 2D.")
+        if not np.issubdtype(arr.dtype, np.integer):
+            raise ValueError(f"grid doit contenir des entiers.")
 
-    def get_tile(self, col: int, row: int) -> RoadTile | None:
-        if 0 <= row < self.rows and 0 <= col < self.cols:
-            return self.grid[row][col]
-        return None
-
-    def get_tile_at_pixel(self, px: float, py: float) -> RoadTile | None:
-        col = int(px // TILE_SIZE)
-        row = int(py // TILE_SIZE)
-        return self.get_tile(col, row)
-
-    def pixel_width(self) -> int:
-        return self.cols * TILE_SIZE
-
-    def pixel_height(self) -> int:
-        return self.rows * TILE_SIZE
+        self.grid: np.ndarray = arr.astype(np.int64, copy=False)
+        self.rows, self.cols = self.grid.shape
+        self.spawn_points: list[tuple[int, int, float]] = (list(spawn_points) if spawn_points is not None else [])

@@ -1,7 +1,7 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, WINDOW_WIDTH, WINDOW_HEIGHT
 )
 
 from model.moteur import EngineSynth
@@ -9,7 +9,7 @@ from model.moteur import EngineSynth
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, start_angle: float, terrain):
+    def __init__(self, start_col: int, start_row: int, start_angle: float, terrain : TerrainType = TerrainType.BITUME):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
@@ -55,10 +55,15 @@ class Car:
 
         self.x += self.speed * math.cos(math.radians(self.speed_angle))
         self.y += self.speed * math.sin(math.radians(self.speed_angle))
+
+        #self.x = max(0, min(self.x, WINDOW_WIDTH))  # Limiter la position de la voiture à l'intérieur de la grille
+        #self.y = max(0, min(self.y, WINDOW_HEIGHT))  # Limiter la position de la voiture à l'intérieur de la grille
         
         self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
         if abs(self.speed) < 0.01:
             self.speed = 0.0  # Arrêter complètement la voiture si la vitesse est très faible
+        if self.speed < -1.5:
+            self.speed = -1.5  # Limiter la vitesse maximale en marche arrière
 
         #self.angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
         #self.speed_angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
@@ -66,7 +71,7 @@ class Car:
         self.streering_angle = 0  # Réinitialiser l'angle de braquage après chaque mise à jour
         self.drift = -300 + self.speed * self.terrain[3]  # Déterminer du degré de drift en fonction de la vitesse et du seuil de drift du terrain
 
-        self.engine_synth.set_state(rpm=self.speed*1000, throttle=self.engine_synth.throttle - 0.02)  
+        self.engine_synth.set_state(rpm=abs(self.speed)*1000, throttle=self.engine_synth.throttle - 0.02)  
         # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
         #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture
 
@@ -80,3 +85,7 @@ class Car:
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
+
+
+    def update_terrain(self, terrain) -> None:
+        self.terrain = terrain
