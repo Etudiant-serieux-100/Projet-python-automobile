@@ -70,6 +70,36 @@ class GameController:
             if player_input['turn_right']:
                 cars[0].turn_right()
 
+        if x > 1:
+            if player_input['accelerate2']:
+                cars[1].accelerate()
+            if player_input['brake2']:
+                cars[1].brake()
+            if player_input['turn_left2']:
+                cars[1].turn_left()
+            if player_input['turn_right2']:
+                cars[1].turn_right()
+
+        if x > 2:
+            if player_input['accelerate3']:
+                cars[2].accelerate()
+            if player_input['brake3']:
+                cars[2].brake()
+            if player_input['turn_left3']:
+                cars[2].turn_left()
+            if player_input['turn_right3']:
+                cars[2].turn_right()
+
+        if x > 3:
+            if player_input['accelerate4']:
+                cars[3].accelerate()
+            if player_input['brake4']:
+                cars[3].brake()
+            if player_input['turn_left4']:
+                cars[3].turn_left()
+            if player_input['turn_right4']:
+                cars[3].turn_right()
+
     def render(self) -> None:
         self.view.draw(self.model)
 

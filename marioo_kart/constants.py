@@ -62,7 +62,10 @@ class Grids:
 
 class Spawning_points:
     SPAWN_POINTS_DE_TEST = [
-        (7, 1, 0.0)
+        (7, 1, 0.0),
+        (8, 2, 0.0),
+        (8, 3, 0.0),
+        (8, 4, 0.0)
     ]
 
 class Circuit_levels:

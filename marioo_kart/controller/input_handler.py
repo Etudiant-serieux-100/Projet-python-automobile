@@ -11,19 +11,19 @@ MAPPING = {
     pygame.K_ESCAPE: "escape",
 
     pygame.K_z:    "accelerate2",
-    pygame.K_q:   "brake2",
-    pygame.K_s:   "turn_left2",
+    pygame.K_s:   "brake2",
+    pygame.K_q:   "turn_left2",
     pygame.K_d:  "turn_right2",
 
     pygame.K_u:    "accelerate3",
-    pygame.K_h:   "brake3",
-    pygame.K_j:   "turn_left3",
+    pygame.K_j:   "brake3",
+    pygame.K_h:   "turn_left3",
     pygame.K_k:  "turn_right3",    
 
-    pygame.K_8:    "accelerate4",
-    pygame.K_4:   "brake4",
-    pygame.K_5:   "turn_left4",
-    pygame.K_6:  "turn_right4",
+    pygame.K_KP8:    "accelerate4",
+    pygame.K_KP5:   "brake4",
+    pygame.K_KP4:   "turn_left4",
+    pygame.K_KP6:  "turn_right4",
 
 }
 
