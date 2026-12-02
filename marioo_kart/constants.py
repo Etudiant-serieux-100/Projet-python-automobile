@@ -38,9 +38,9 @@ class TerrainType:
     - identifiant du terrain
     """
     BITUME = (0.99, 0.70, 0.98, 150, 0)
-    TERRE = (0.80, 0.40, 0.975, 200, 1)
-    GLACE = (0.98, 0.10, 0.97, MAX_SEUIL_DRIFT, 2)
-    HERBE = (0.98, 0.70, 0.98, 1, 3)
+    TERRE = (0.98, 0.50, 0.975, 200, 1)
+    GLACE = (0.97, 0.10, 0.97, MAX_SEUIL_DRIFT, 2)
+    HERBE = (0.98, 0.30, 0.98, 250, 3)
     VIDE = (0, 0, 0, 1, 4)
     MUR = (0, 0, 0, 0, 5)
 
@@ -65,6 +65,8 @@ class Grids:
 class Spawning_points:
     SPAWN_POINTS_DE_TEST = [
         (7, 1, 0.0),
+        (8, 1, 0.0),
+        (9, 1, 0.0),
     ]
 
 class Circuit_levels:

@@ -62,9 +62,29 @@ class GameModel:
                         car.update_terrain(TerrainType.VIDE)
 
 
+    def _is_wall_at(self, x: float, y: float) -> bool:
+        if self.circuit is None or self.circuit.grid is None:
+            return False
+        grid = self.circuit.grid
+        rows, cols = grid.shape
+        r = int(y)
+        c = int(x)
+        if 0 <= r < rows and 0 <= c < cols:
+            return int(grid[r, c]) == 5
+        return True
+
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
             return
+
         for car in self.cars:
+            prev_x, prev_y = car.x, car.y
             car.update_position()
+
+            if self._is_wall_at(car.x, car.y) or car.terrain[4] == 5:
+                car.bounce_off_wall(prev_x, prev_y)
+            else:
+                car.wall_collision = 0
+
         self.update_terrain_for_cars()
+

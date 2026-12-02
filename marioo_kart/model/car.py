@@ -44,8 +44,10 @@ class Car:
             return x
         else:
             return self.terrain[0] *6 if x > 0 else self.terrain[0] *(-6)
-        return self.streering_angle * (self.speed / STREER_SPEED_RATIO)
+
+    
     def update_position(self) -> None:
+
 
         if self.streering_angle != 0:
             self.angle -= self.calcul_angle_adjustment()
@@ -62,8 +64,7 @@ class Car:
         else:
             self.speed *= self.terrain[3]/MAX_SEUIL_DRIFT * VAL_GLISSAGE + (1 - VAL_GLISSAGE)  # La voiture ralentit plus rapidement si elle n'accélère pas
             bypass_angle_adjustment = False;
-            if self.terrain[4] == 2 :  # Si le terrain est la galce, la voiture glisse sans tourner
-                bypass_angle_adjustment = True;
+            bypass_angle_adjustment = self.terrain[4] == 2 # Si le terrain est la galce, la voiture glisse sans tourner
 
         if not bypass_angle_adjustment:
             if (self.drift > 0):
@@ -86,15 +87,15 @@ class Car:
         # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
         #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture
 
-        if self.terrain[4] == 5 :  # Si le terrain est un mur, la voiture recule
-            if self.wall_collision == 10:
-                self.speed = -1 if self.speed > 0 else 1  # La voiture recule si elle est en collision avec un mur 
-                self.wall_collision = 0  # Indiquer que la voiture est en collision avec un mur
-                self.engine_synth.set_state(rpm=600.0, throttle=0.0)  # Réinitialiser le moteur synthétique lorsque la voiture s'arrête
-            else:
-                self.speed = 1 if self.speed > 0 else -1  # La voiture recule si elle est en collision avec un mur 
-        
-        self.wall_collision += 1  if self.wall_collision < 10 else 0  # Réinitialiser le compteur de collision avec le mur après un certain temps
+
+    def bounce_off_wall(self, prev_x: float, prev_y: float) -> None:
+        self.x, self.y = prev_x, prev_y
+        direction_recule = -1.0 if self.speed >= 0.0 else 1.0
+        self.speed = direction_recule * max(1.2, min(2.5, abs(self.speed) * 0.5))
+        self.wall_collision += 1
+        self.engine_synth.set_state(rpm=1100.0, throttle=0.0)
+
+        return True
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
