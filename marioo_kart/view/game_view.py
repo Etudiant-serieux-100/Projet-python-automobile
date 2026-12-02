@@ -1,4 +1,5 @@
 from pathlib import Path
+from constants import CAR_WIDTH, CAR_HEIGHT
 import numpy as np
 import pygame
 from PIL import Image, ImageSequence
@@ -76,15 +77,42 @@ class GameView:
         self,
         screen: pygame.Surface,
         stages_dir: str | Path = Path("marioo_kart") / "view" / "graphics" / "Stages",
+        car_sprites_dir: str | Path = Path("marioo_kart") / "view" / "graphics" / "car_sprites",
         gif_frame_ms: int = 120,
     ):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
         self.stages_dir = Path(stages_dir)
+        self.car_sprites_dir = Path(car_sprites_dir)
         self.gif_frame_ms = gif_frame_ms
-        # Cache : clé = (level, grid_shape), valeur = liste de surfaces (1 si statique, N si GIF)
         self._stage_cache: dict[tuple[int, tuple[int, int]], list[pygame.Surface]] = {}
+        self._car_sprite_cache: dict[int, pygame.Surface] = {}
 
+    def _fallback_car_sprite(self) -> pygame.Surface:
+        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
+        pygame.draw.rect(
+            surf, (255, 0, 0), (0, 0, CAR_WIDTH, CAR_HEIGHT), border_radius=5
+        )
+        return surf
+
+    def _get_car_sprite(self, numero_sprite: int) -> pygame.Surface:
+        if numero_sprite in self._car_sprite_cache:
+            return self._car_sprite_cache[numero_sprite]
+
+        # Recherche du fichier sprite(numero) avec extensions courantes
+        for ext in (".png", ".jpg", ".jpeg"):
+            chemin = self.car_sprites_dir / f"sprite{numero_sprite}{ext}"
+            if chemin.exists():
+                surf = pygame.image.load(str(chemin)).convert_alpha()
+                if surf.get_width() != CAR_WIDTH or surf.get_height() != CAR_HEIGHT:
+                    surf = pygame.transform.smoothscale(surf, (CAR_WIDTH, CAR_HEIGHT))
+                self._car_sprite_cache[numero_sprite] = surf
+                return surf
+
+        fallback = self._fallback_car_sprite()
+        self._car_sprite_cache[numero_sprite] = fallback
+        return fallback
+    
     def clear_cache(self) -> None:
         """Vide le cache des surfaces de circuits générées."""
         self._stage_cache.clear()
@@ -102,6 +130,7 @@ class GameView:
             np.uint8
         )
         return ajuster_texture_a_grille(motif_rgb, hauteur, largeur)
+    
     def _lisser_masque(self, masque_bool: np.ndarray, transition_px: float) -> np.ndarray:
         """Convertit un masque booléen en poids flottant adouci aux frontières."""
         poids = masque_bool.astype(np.float32)
@@ -253,5 +282,7 @@ class GameView:
                 )
                 self.screen.blit(texte_surface, (20, 20))
 
-            surf, rect = car.get_rotated_sprite()
-            self.screen.blit(surf, rect)
+            base_sprite = self._get_car_sprite(car.modele[2])  # Utilise le numéro de sprite du type de voiture
+            rotated = pygame.transform.rotate(base_sprite, -car.angle)
+            rect = rotated.get_rect(center=(int(car.x), int(car.y)))
+            self.screen.blit(rotated, rect)

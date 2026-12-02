@@ -1,7 +1,8 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, 
+    WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE, Types_car
 )
 
 from model.moteur import EngineSynth
@@ -9,10 +10,11 @@ from model.moteur import EngineSynth
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0, terrain : TerrainType = TerrainType.BITUME):
+    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0, terrain : TerrainType = TerrainType.BITUME, modele: Types_car = Types_car.CAR_1) -> None:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
+        self.modele = modele
         self.speed_angle = start_angle
         self.angle = start_angle
         self.streering_angle: int = 0

@@ -8,6 +8,9 @@ TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
 
+CAR_WIDTH = 30
+CAR_HEIGHT = 20
+
 MAX_SEUIL_DRIFT = 300  # Seuil de drift maximum pour éviter des valeurs trop élevées
 VAL_GLISSAGE = 0.1
 
@@ -74,3 +77,14 @@ class Circuit_levels:
         "grid": Grids.GRID_DE_TEST,
         "spawn_points": Spawning_points.SPAWN_POINTS_DE_TEST
     }
+
+class Types_car:
+    """Paramètres des voitures : 
+    - accélération
+    - adherence
+    - numero de la voiture
+    """
+    CAR_1 = (0.999, 0.98, 0)
+    CAR_2 = (0.99, 0.12, 1)
+    CAR_3 = (0.999, 0.09, 2)
+    CAR_4 = (0.999, 0.09, 3)
