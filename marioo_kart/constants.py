@@ -8,6 +8,9 @@ TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
 
+MAX_SEUIL_DRIFT = 300  # Seuil de drift maximum pour éviter des valeurs trop élevées
+VAL_GLISSAGE = 0.1
+
 CAR_ACCELERATION = 0.1
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
@@ -32,19 +35,20 @@ class TerrainType:
     - adherence en derapage (a quel vitesse l'angle de la vitesse s'ajuste à l'angle de la voiture en derapage)
     - friction
     - seuil de drift
+    - identifiant du terrain
     """
-    BITUME = (0.99, 0.50, 0.98, 150)
-    TERRE = (0.80, 0.40, 0.975, 200)
-    GLACE = (0.98, 0.20, 0.98, 2)
-    HERBE = (0.98, 0.70, 0.98, 1)
+    BITUME = (0.99, 0.70, 0.98, 150, 0)
+    TERRE = (0.80, 0.40, 0.975, 200, 1)
+    GLACE = (0.98, 0.10, 0.97, MAX_SEUIL_DRIFT, 2)
+    HERBE = (0.98, 0.70, 0.98, 1, 3)
     VIDE = (0, 0, 0, 1, 4)
     MUR = (0, 0, 0, -2, 5)
 
 class Grids:
-    GRID_DE_TEST = np.zeros((WINDOW_HEIGHT+100, WINDOW_WIDTH+100), dtype=int)
+    GRID_DE_TEST = np.zeros((WINDOW_HEIGHT+1, WINDOW_WIDTH+1), dtype=int)
     # Remplacer les contours par 5
-    val_mur = 5
-    k = 1  # Épaisseur du contour
+    val_mur = 0
+    k = 50  # Épaisseur du contour
     GRID_DE_TEST[:k, :] = val_mur   
     GRID_DE_TEST[-k:, :]= val_mur   
     GRID_DE_TEST[:, :k] = val_mur    

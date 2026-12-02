@@ -46,7 +46,7 @@ class GameView:
 
         for car in model.cars:
 
-            texte_surface = pygame.font.SysFont("Arial", 24).render(f" {car.x} , {car.y} ", True, (255, 255, 255))
+            texte_surface = pygame.font.SysFont("Arial", 24).render(f" {car.x} , {car.y}, {car.engine_synth.rpm} , {model.circuit.grid[int(car.y )][int(car.x)]}", True, (255, 255, 255))
             self.screen.blit(texte_surface, (20, 20))
             if model.circuit is None:
                 return

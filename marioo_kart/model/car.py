@@ -1,7 +1,7 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, WINDOW_WIDTH, WINDOW_HEIGHT
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE
 )
 
 from model.moteur import EngineSynth
@@ -24,11 +24,12 @@ class Car:
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.terrain[2]
-        self.engine_synth.set_state(rpm=self.engine_synth.rpm, throttle=self.engine_synth.throttle + 0.04)
+        self.engine_synth.set_state(rpm=self.engine_synth.rpm + 100, throttle=self.engine_synth.throttle + 0.04)
 
     def brake(self) -> None:
         self.speed -= (CAR_ACCELERATION * self.terrain[2] * 1.5) if self.speed > 0 else CAR_ACCELERATION * self.terrain[2]  # Freinage plus efficace que l'accélération
-
+        if self.speed < 0:
+            self.engine_synth.set_state(rpm=self.engine_synth.rpm + 100, throttle=self.engine_synth.throttle + 0.04)
     def turn_left(self) -> None:
         self.streering_angle =  10
 
@@ -44,7 +45,9 @@ class Car:
             return self.terrain[0] *6 if x > 0 else self.terrain[0] *(-6)
         return self.streering_angle * (self.speed / STREER_SPEED_RATIO)
     def update_position(self) -> None:
-        self.angle -= self.calcul_angle_adjustment()  # Ajuster la vitesse de rotation en fonction de la vitesse
+
+        if self.streering_angle != 0:
+            self.angle -= self.calcul_angle_adjustment()  # Ajuster la vitesse de rotation en fonction de la vitesse
         # self.speed_angle += (-1 + math.exp(abs(self.angle - self.speed_angle))) * (1 if self.speed_angle < self.angle else -1)
         #self.speed_angle += math.log(1 + abs(self.angle - self.speed_angle)) * (1 if self.speed_angle < self.angle else -1)
         
@@ -56,22 +59,26 @@ class Car:
         self.x += self.speed * math.cos(math.radians(self.speed_angle))
         self.y += self.speed * math.sin(math.radians(self.speed_angle))
 
-        #self.x = max(0, min(self.x, WINDOW_WIDTH))  # Limiter la position de la voiture à l'intérieur de la grille
-        #self.y = max(0, min(self.y, WINDOW_HEIGHT))  # Limiter la position de la voiture à l'intérieur de la grille
-        
-        self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
+        self.x = max(1, min(self.x, WINDOW_WIDTH-1))  # Limiter la position de la voiture à l'intérieur de la grille
+        self.y = max(1, min(self.y, WINDOW_HEIGHT-1))  # Limiter la position de la voiture à l'intérieur de la grille
+
+        if self.engine_synth.throttle > 0:
+            self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
+        else:
+            self.speed *= self.terrain[3]/MAX_SEUIL_DRIFT * VAL_GLISSAGE + (1 - VAL_GLISSAGE)  # La voiture ralentit plus rapidement si elle n'accélère pas
+
         if abs(self.speed) < 0.01:
             self.speed = 0.0  # Arrêter complètement la voiture si la vitesse est très faible
         if self.speed < -1.5:
             self.speed = -1.5  # Limiter la vitesse maximale en marche arrière
 
-        #self.angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
-        #self.speed_angle %= 360  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
-        
+        if self.angle > 360: self.angle = 0  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
+        if self.speed_angle > 360: self.speed_angle = 0  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
+
         self.streering_angle = 0  # Réinitialiser l'angle de braquage après chaque mise à jour
         self.drift = -300 + self.speed * self.terrain[3]  # Déterminer du degré de drift en fonction de la vitesse et du seuil de drift du terrain
-
-        self.engine_synth.set_state(rpm=abs(self.speed)*1000, throttle=self.engine_synth.throttle - 0.02)  
+        
+        self.engine_synth.set_state(rpm=self.engine_synth.rpm*0.98, throttle=self.engine_synth.throttle - 0.02)  
         # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
         #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture
 

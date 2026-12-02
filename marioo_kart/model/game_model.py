@@ -42,21 +42,23 @@ class GameModel:
         if self.circuit is None or self.circuit.grid is None:
             return
         for car in self.cars:
-            match self.circuit.grid[int(car.y)][int(car.x)]:
-                case 0:
-                    car.update_terrain(TerrainType.BITUME)
-                case 1:
-                    car.update_terrain(TerrainType.TERRE)
-                case 2:
-                    car.update_terrain(TerrainType.GLACE)
-                case 3:
-                    car.update_terrain(TerrainType.HERBE)
-                case 4:
-                    car.update_terrain(TerrainType.VIDE)
-                case 5:
-                    car.update_terrain(TerrainType.MUR)
-                case _:
-                    car.update_terrain(TerrainType.VIDE)
+
+            if  car.terrain[4] != self.circuit.grid[int(car.y)][int(car.x)] and 0 <= int(car.y) < self.circuit.grid.shape[0] and 0 <= int(car.x) < self.circuit.grid.shape[1]:
+                match self.circuit.grid[int(car.y)][int(car.x)]:
+                    case 0:
+                        car.update_terrain(TerrainType.BITUME)
+                    case 1:
+                        car.update_terrain(TerrainType.TERRE)
+                    case 2:
+                        car.update_terrain(TerrainType.GLACE)
+                    case 3:
+                        car.update_terrain(TerrainType.HERBE)
+                    case 4:
+                        car.update_terrain(TerrainType.VIDE)
+                    case 5:
+                        car.update_terrain(TerrainType.MUR)
+                    case _:
+                        car.update_terrain(TerrainType.VIDE)
 
 
     def update(self) -> None:
