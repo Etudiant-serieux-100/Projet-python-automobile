@@ -15,9 +15,10 @@ class GameModel:
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
 
-    def load_circuit(self) -> None:
-        self.circuit = Circuit()
-        grid = self.circuit.grid if self.circuit is not None else np.ones((WINDOW_WIDTH, WINDOW_HEIGHT), dtype=int)
+
+    def load_circuit(self, lvl: int = 0) -> None:
+        self.circuit = Circuit(grid=Circuit.charger_grille_niveau(lvl))
+        self.level = lvl
         self.spawn_cars()
 
     def spawn_cars(self) -> None:
