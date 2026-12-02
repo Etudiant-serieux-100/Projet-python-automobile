@@ -21,6 +21,7 @@ class Car:
         self.terrain = terrain
         self.sprite = self.build_sprite()
         self.engine_synth = EngineSynth(sample_rate=44100, cylinders=4)  # Initialisation du moteur synthétique
+        self.wall_collision = 10  # Indique si la voiture est en collision avec un mur
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.terrain[2]
@@ -84,6 +85,16 @@ class Car:
         self.engine_synth.set_state(rpm=self.engine_synth.rpm*0.98, throttle=self.engine_synth.throttle - 0.02)  
         # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
         #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture
+
+        if self.terrain[4] == 5 :  # Si le terrain est un mur, la voiture recule
+            if self.wall_collision == 10:
+                self.speed = -1 if self.speed > 0 else 1  # La voiture recule si elle est en collision avec un mur 
+                self.wall_collision = 0  # Indiquer que la voiture est en collision avec un mur
+                self.engine_synth.set_state(rpm=600.0, throttle=0.0)  # Réinitialiser le moteur synthétique lorsque la voiture s'arrête
+            else:
+                self.speed = 1 if self.speed > 0 else -1  # La voiture recule si elle est en collision avec un mur 
+        
+        self.wall_collision += 1  if self.wall_collision < 10 else 0  # Réinitialiser le compteur de collision avec le mur après un certain temps
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)

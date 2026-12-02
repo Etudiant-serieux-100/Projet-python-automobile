@@ -45,9 +45,9 @@ class GameView:
 
 
         for car in model.cars:
-
-            texte_surface = pygame.font.SysFont("Arial", 24).render(f" {car.x} , {car.y}, {car.engine_synth.rpm} , {model.circuit.grid[int(car.y )][int(car.x)]}", True, (255, 255, 255))
-            self.screen.blit(texte_surface, (20, 20))
+            if id(car) == id(model.cars[0]):  # Si c'est la voiture du joueur
+                texte_surface = pygame.font.SysFont("Arial", 24).render(f" {car.x} , {car.y}, {car.speed} , {model.circuit.grid[int(car.y )][int(car.x)]}", True, (255, 255, 255))
+                self.screen.blit(texte_surface, (20, 20))
             if model.circuit is None:
                 return
             surf, rect = car.get_rotated_sprite()

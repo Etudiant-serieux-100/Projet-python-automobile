@@ -42,21 +42,23 @@ class TerrainType:
     GLACE = (0.98, 0.10, 0.97, MAX_SEUIL_DRIFT, 2)
     HERBE = (0.98, 0.70, 0.98, 1, 3)
     VIDE = (0, 0, 0, 1, 4)
-    MUR = (0, 0, 0, -2, 5)
+    MUR = (0, 0, 0, 0, 5)
 
 class Grids:
     GRID_DE_TEST = np.zeros((WINDOW_HEIGHT+1, WINDOW_WIDTH+1), dtype=int)
     # Remplacer les contours par 5
-    val_mur = 0
+    
+    val_glc = 2
+    l = 300  # Épaisseur du contour
+    GRID_DE_TEST[:l, :] = val_glc  
+    
+    val_mur = 5
     k = 50  # Épaisseur du contour
     GRID_DE_TEST[:k, :] = val_mur   
     GRID_DE_TEST[-k:, :]= val_mur   
     GRID_DE_TEST[:, :k] = val_mur    
     GRID_DE_TEST[:, -k:]= val_mur   
 
-    val_glc = 2
-    l = 300  # Épaisseur du contour
-    GRID_DE_TEST[:l, :] = val_glc  
 
 
 
