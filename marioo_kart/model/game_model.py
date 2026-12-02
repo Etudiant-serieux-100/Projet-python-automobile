@@ -29,7 +29,7 @@ class GameModel:
                 car = Car(col, row, angle)
                 # Active le synthétiseur audio uniquement sur la voiture du joueur (idx == 0)
                 # ou sur toutes les voitures si vous gérez plusieurs sources audio
-                if idx == 0 and hasattr(car, "engine_synth"):
+                if hasattr(car, "engine_synth"):
                     car.engine_synth.demmarer_moteur()
                 self.cars.append(car)
 

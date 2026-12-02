@@ -9,7 +9,7 @@ from model.moteur import EngineSynth
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, start_angle: float, terrain : TerrainType = TerrainType.BITUME):
+    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0, terrain : TerrainType = TerrainType.BITUME):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
@@ -47,14 +47,7 @@ class Car:
     def update_position(self) -> None:
 
         if self.streering_angle != 0:
-            self.angle -= self.calcul_angle_adjustment()  # Ajuster la vitesse de rotation en fonction de la vitesse
-        # self.speed_angle += (-1 + math.exp(abs(self.angle - self.speed_angle))) * (1 if self.speed_angle < self.angle else -1)
-        #self.speed_angle += math.log(1 + abs(self.angle - self.speed_angle)) * (1 if self.speed_angle < self.angle else -1)
-        
-        if (self.drift > 0):
-            self.speed_angle = (self.speed_angle + (50/self.drift) * self.terrain[1] * (self.angle - self.speed_angle)) # Ajuster la différence d'angle pour simuler le drift
-        else:
-            self.speed_angle = self.angle  
+            self.angle -= self.calcul_angle_adjustment()
 
         self.x += self.speed * math.cos(math.radians(self.speed_angle))
         self.y += self.speed * math.sin(math.radians(self.speed_angle))
@@ -64,9 +57,19 @@ class Car:
 
         if self.engine_synth.throttle > 0:
             self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
+            bypass_angle_adjustment = False;
         else:
             self.speed *= self.terrain[3]/MAX_SEUIL_DRIFT * VAL_GLISSAGE + (1 - VAL_GLISSAGE)  # La voiture ralentit plus rapidement si elle n'accélère pas
+            bypass_angle_adjustment = False;
+            if self.terrain[4] == 2 :  # Si le terrain est la galce, la voiture glisse sans tourner
+                bypass_angle_adjustment = True;
 
+        if not bypass_angle_adjustment:
+            if (self.drift > 0):
+                self.speed_angle = (self.speed_angle + (50/self.drift) * self.terrain[1] * (self.angle - self.speed_angle)) # Ajuster la différence d'angle pour simuler le drift
+            else:
+                self.speed_angle = self.angle  
+        
         if abs(self.speed) < 0.01:
             self.speed = 0.0  # Arrêter complètement la voiture si la vitesse est très faible
         if self.speed < -1.5:
