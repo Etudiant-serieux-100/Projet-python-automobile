@@ -58,15 +58,17 @@ class GameController:
         self.model.update()
 
     def apply_input(self, cars, player_input) -> None:
-        for car in cars:
+        x = len(cars);
+
+        if x > 0:
             if player_input['accelerate']:
-                car.accelerate()
+                cars[0].accelerate()
             if player_input['brake']:
-                car.brake()
+                cars[0].brake()
             if player_input['turn_left']:
-                car.turn_left()
+                cars[0].turn_left()
             if player_input['turn_right']:
-                car.turn_right()
+                cars[0].turn_right()
 
     def render(self) -> None:
         self.view.draw(self.model)
