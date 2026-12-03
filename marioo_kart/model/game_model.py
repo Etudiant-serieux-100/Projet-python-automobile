@@ -88,3 +88,12 @@ class GameModel:
 
         self.update_terrain_for_cars()
 
+    def update_checkpoints(self, cars: list) -> None:
+        """
+        Met à jour l'état des checkpoints en fonction de la position (x, y) des joueurs.
+        """
+        for car in cars:
+            for idx, checkpoint in enumerate(self.circuit.checkpoints):
+                if idx == car.next_checkpoint_index:  # Si le checkpoint est le prochain pour la voiture
+                    if checkpoint.grid[car.y][car.x] == 1:
+                        car.set_next_checkpoint((car.next_checkpoint_index + 1) % len(self.circuit.checkpoints))

@@ -14,7 +14,7 @@ class Car:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
-        self.modele = modele
+        self.type = type
         self.speed_angle = start_angle
         self.angle = start_angle
         self.streering_angle: int = 0
@@ -24,6 +24,7 @@ class Car:
         self.sprite = self.build_sprite()
         self.engine_synth = EngineSynth(sample_rate=44100, cylinders=4)  # Initialisation du moteur synthétique
         self.wall_collision = 10  # Indique si la voiture est en collision avec un mur
+        self.next_checkpoint_index = 0  # Index du prochain checkpoint à atteindre
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.terrain[2]
@@ -113,3 +114,6 @@ class Car:
 
     def update_terrain(self, terrain) -> None:
         self.terrain = terrain
+
+    def set_next_checkpoint(self, index: int) -> None:
+        self.next_checkpoint_index = index
