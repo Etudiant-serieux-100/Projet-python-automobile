@@ -1,5 +1,5 @@
 from pathlib import Path
-from constants import CAR_WIDTH, CAR_HEIGHT
+from constants import CAR_WIDTH, CAR_HEIGHT, Checkpoint_color
 import numpy as np
 import pygame
 from PIL import Image, ImageSequence
@@ -87,6 +87,9 @@ class GameView:
         self.gif_frame_ms = gif_frame_ms
         self._stage_cache: dict[tuple[int, tuple[int, int]], list[pygame.Surface]] = {}
         self._car_sprite_cache: dict[int, pygame.Surface] = {}
+        self._checkpoint_cache: dict[tuple[int, tuple[int, ...]], pygame.Surface] = {}
+        self.checkpoint_checker_size: int = 16
+        self.checkpoint_alpha: int = 130
 
     def _fallback_car_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
@@ -114,8 +117,9 @@ class GameView:
         return fallback
     
     def clear_cache(self) -> None:
-        """Vide le cache des surfaces de circuits générées."""
+        """Vide le cache des surfaces de circuits et de checkpoints générées."""
         self._stage_cache.clear()
+        self._checkpoint_cache.clear()
 
     def _charger_texture_rgb(
         self, chemin: Path, hauteur: int, largeur: int
@@ -266,6 +270,13 @@ class GameView:
         circuit_surf = self._get_circuit_surface(model)
         if circuit_surf is not None:
             self.screen.blit(circuit_surf, (0, 0))
+        
+        level = getattr(model, "level", 0)
+        checkpoints = model.circuit.checkpoints
+        if checkpoints:
+            for cp_idx, cp in enumerate(checkpoints):
+                self.draw_checkpoint(cp, cp_idx, model.cars, level=level)
+                
 
         grid = model.circuit.grid
         rows, cols = grid.shape
@@ -276,7 +287,8 @@ class GameView:
                 c = max(0, min(int(car.x), cols - 1))
                 terrain_val = grid[r][c]
                 texte_surface = self.font.render(
-                    f" {car.x:.1f} , {car.y:.1f}, {car.speed:.2f} , {terrain_val}",
+                    f" {car.x:.1f} , {car.y:.1f}, {car.speed:.2f} , {car.next_checkpoint_index:.2f} , {model.circuit.Nb_de_tours:.2f}",
+                
                     True,
                     (255, 255, 255),
                 )
@@ -286,3 +298,87 @@ class GameView:
             rotated = pygame.transform.rotate(base_sprite, -car.angle)
             rect = rotated.get_rect(center=(int(car.x), int(car.y)))
             self.screen.blit(rotated, rect)
+
+    
+    def _types_ciblant_checkpoint(self, cars: list, checkpoint_index: int) -> list[int]:
+        """Retourne la liste triée des types (1..4) dont le prochain checkpoint est checkpoint_index."""
+        types_actifs: set[int] = set()
+        for car in cars:
+            next_cp = car.next_checkpoint_index
+            if next_cp is None and hasattr(car, "current_checkpoint"):
+                next_cp = car.current_checkpoint + 1
+
+            if next_cp == checkpoint_index:
+                car_type = car.modele[2]
+
+                if car_type in Checkpoint_color.CAR_TYPE_COLORS:
+                    types_actifs.add(int(car_type))
+
+        return sorted(types_actifs)
+
+    def _construire_couleur_rgb(
+        self,
+        hauteur: int,
+        largeur: int,
+        types_cibles: list[int],
+        checker_size: int = 16,
+        alpha: int = 130,
+    ) -> np.ndarray:
+        """Construit un tableau RGBA (H, W, 4) : couleur unie ou damier des couleurs cibles."""
+        rgba = np.zeros((hauteur, largeur, 4), dtype=np.uint8)
+        rgba[..., 3] = alpha
+
+        if not types_cibles:
+            rgba[..., 0] = Checkpoint_color.DEFAULT_CHECKPOINT_COLOR[0]
+            rgba[..., 1] = Checkpoint_color.DEFAULT_CHECKPOINT_COLOR[1]
+            rgba[..., 2] = Checkpoint_color.DEFAULT_CHECKPOINT_COLOR[2]
+            return rgba
+
+        couleurs = [Checkpoint_color.CAR_TYPE_COLORS[t] for t in types_cibles]
+
+        if len(couleurs) == 1:
+            r, g, b = couleurs[0]
+            rgba[..., 0] = r
+            rgba[..., 1] = g
+            rgba[..., 2] = b
+            return rgba
+
+        # Damier alternant les couleurs des types concernés
+        y_idx = np.arange(hauteur, dtype=np.int64) // max(1, checker_size)
+        x_idx = np.arange(largeur, dtype=np.int64) // max(1, checker_size)
+        motif_idx = (y_idx[:, np.newaxis] + x_idx[np.newaxis, :]) % len(couleurs)
+
+        palette = np.array(couleurs, dtype=np.uint8)
+        rgba[..., :3] = palette[motif_idx]
+        return rgba
+
+    def draw_checkpoint(self, checkpoint, checkpoint_index: int, cars: list, level: int = 0) -> None:
+        grid = checkpoint.grid
+        if grid is None:
+            return
+
+        grid_arr = np.asarray(grid)
+        if grid_arr.ndim != 2:
+            return
+
+        hauteur, largeur = grid_arr.shape
+        types_cibles = self._types_ciblant_checkpoint(cars, checkpoint_index)
+        cache_key = (level, checkpoint_index, tuple(types_cibles))
+
+        if cache_key not in self._checkpoint_cache:
+            motif_rgba = self._construire_couleur_rgb(
+                hauteur=hauteur,
+                largeur=largeur,
+                types_cibles=types_cibles,
+                checker_size=self.checkpoint_checker_size,
+                alpha=self.checkpoint_alpha,
+            )
+            masque = grid_arr == 1
+            motif_rgba[~masque, 3] = 0
+
+            surf = pygame.image.frombuffer(
+                motif_rgba.tobytes(), (largeur, hauteur), "RGBA"
+            ).convert_alpha()
+            self._checkpoint_cache[cache_key] = surf
+
+        self.screen.blit(self._checkpoint_cache[cache_key], (0, 0))

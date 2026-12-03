@@ -40,10 +40,10 @@ class TerrainType:
     - seuil de drift
     - identifiant du terrain
     """
-    BITUME = (0.99, 0.70, 0.98, 150, 0)
+    BITUME = (0.99, 0.80, 0.98, 100, 0)
     TERRE = (0.98, 0.50, 0.975, 200, 1)
     GLACE = (0.97, 0.10, 0.97, MAX_SEUIL_DRIFT, 2)
-    HERBE = (0.98, 0.30, 0.98, 250, 3)
+    HERBE = (0.98, 0.65, 0.98, 250, 3)
     VIDE = (0, 0, 0, 1, 4)
     MUR = (0, 0, 0, 0, 5)
 
@@ -64,12 +64,33 @@ class Grids:
 
 
 
+class Types_car:
+    """Paramètres des voitures : 
+    - accélération
+    - adherence
+    - numero de la voiture
+    """
+    CAR_1 = (0.995, 50, 0)
+    CAR_2 = (0.99, 0, 1)
+    CAR_3 = (0.999, 80, 2)
+    CAR_4 = (0.995, 80, 3)
+
+
+class Checkpoint_color:
+
+    CAR_TYPE_COLORS: dict[int, tuple[int, int, int]] = {
+        0: (40, 200, 70),    # Type 1 : vert
+        1: (140, 85, 40),    # Type 2 : marron
+        2: (240, 140, 20),   # Type 3 : orange
+        3: (160, 60, 220),   # Type 4 : violet
+    }
+    DEFAULT_CHECKPOINT_COLOR: tuple[int, int, int] = (220, 40, 40)  # Rouge par défaut
 
 class Spawning_points:
     SPAWN_POINTS_DE_TEST = [
-        (7, 1, 0.0),
-        (8, 1, 0.0),
-        (9, 1, 0.0),
+        (7, 1, 0.0, Types_car.CAR_1),
+        (7, 1, 0.0, Types_car.CAR_2),
+
     ]
 
 class Circuit_levels:
@@ -77,14 +98,3 @@ class Circuit_levels:
         "grid": Grids.GRID_DE_TEST,
         "spawn_points": Spawning_points.SPAWN_POINTS_DE_TEST
     }
-
-class Types_car:
-    """Paramètres des voitures : 
-    - accélération
-    - adherence
-    - numero de la voiture
-    """
-    CAR_1 = (0.999, 0.98, 0)
-    CAR_2 = (0.990, 0.12, 1)
-    CAR_3 = (0.999, 0.09, 2)
-    CAR_4 = (0.999, 0.09, 3)

@@ -10,17 +10,17 @@ from model.moteur import EngineSynth
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0, terrain : TerrainType = TerrainType.BITUME, modele: Types_car = Types_car.CAR_1) -> None:
+    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0 , modele: Types_car = Types_car.CAR_1) -> None:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
-        self.type = type
+        self.modele = modele
         self.speed_angle = start_angle
         self.angle = start_angle
         self.streering_angle: int = 0
         self.speed: float = 0.0
         self.angle: float = 0.0
-        self.terrain = terrain
+        self.terrain: TerrainType = TerrainType.BITUME
         self.sprite = self.build_sprite()
         self.engine_synth = EngineSynth(sample_rate=44100, cylinders=4)  # Initialisation du moteur synthétique
         self.wall_collision = 10  # Indique si la voiture est en collision avec un mur
@@ -62,7 +62,7 @@ class Car:
         self.y = max(1, min(self.y, WINDOW_HEIGHT-1))  # Limiter la position de la voiture à l'intérieur de la grille
 
         if self.engine_synth.throttle > 0:
-            self.speed *= self.terrain[2]  # La voiture ralentit naturellement avec le temps (friction)
+            self.speed *= self.terrain[2]*self.modele[0]  # La voiture ralentit naturellement avec le temps (friction)
             bypass_angle_adjustment = False;
         else:
             self.speed *= self.terrain[3]/MAX_SEUIL_DRIFT * VAL_GLISSAGE + (1 - VAL_GLISSAGE)  # La voiture ralentit plus rapidement si elle n'accélère pas
@@ -84,8 +84,11 @@ class Car:
         if self.speed_angle > 360: self.speed_angle = 0  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
 
         self.streering_angle = 0  # Réinitialiser l'angle de braquage après chaque mise à jour
-        self.drift = -300 + self.speed * self.terrain[3]  # Déterminer du degré de drift en fonction de la vitesse et du seuil de drift du terrain
-        
+        self.drift = -MAX_SEUIL_DRIFT + self.speed * (self.terrain[3]+self.modele[1])  # Déterminer du degré de drift en fonction de la vitesse et du seuil de drift du terrain
+
+        if self.terrain[4] == 2 and self.modele[2] == 3:  # La voiture de type 3 sur la glace ne drift pas
+            self.drift = 0
+            
         self.engine_synth.set_state(rpm=self.engine_synth.rpm*0.98, throttle=self.engine_synth.throttle - 0.02)  
         # Augmenter progressivement la valeur de throttle jusqu'à 1.0 ou diminuire si la n'accelère pas
         #parreilement avec les rpm du moteur, pour simuler le son du moteur en fonction de la vitesse de la voiture

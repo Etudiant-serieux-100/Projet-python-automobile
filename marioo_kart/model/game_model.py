@@ -17,17 +17,19 @@ class GameModel:
 
 
     def load_circuit(self, lvl: int = 0) -> None:
-        self.circuit = Circuit(grid=Circuit.charger_grille_niveau(lvl))
+        self.circuit = Circuit(grid=Circuit.charger_grille_niveau(lvl), checkpoints=Circuit.charger_checkpoints(lvl))
         self.level = lvl
         self.spawn_cars()
+
+        print(f"Circuit chargé pour le niveau {lvl}. Grille de dimensions : {self.circuit.grid.shape}. Nombre de checkpoints : {len(self.circuit.checkpoints)}.")
 
     def spawn_cars(self) -> None:
             self.stop_engine()
             self.cars.clear()
 
 
-            for idx, (col, row, angle) in enumerate(self.circuit.spawn_points):
-                car = Car(col, row, angle)
+            for idx, (col, row, angle, modele) in enumerate(self.circuit.spawn_points):
+                car = Car(col, row, angle, modele)
                 # Active le synthétiseur audio uniquement sur la voiture du joueur (idx == 0)
                 # ou sur toutes les voitures si vous gérez plusieurs sources audio
                 if hasattr(car, "engine_synth"):
@@ -73,10 +75,22 @@ class GameModel:
             return int(grid[r, c]) == 5
         return True
 
-    def update(self) -> None:
-        if self.state != GameState.RACING or self.circuit is None:
-            return
+    def update_checkpoints(self) -> None:
+        """
+        Met à jour l'état des checkpoints en fonction de la position (x, y) des joueurs.
+        """
+        for car in self.cars:
+            for idx, checkpoint in enumerate(self.circuit.checkpoints):
+                if idx == car.next_checkpoint_index:  # Si le checkpoint est le prochain pour la voiture
+                    if checkpoint.grid[int(car.y)][int(car.x)] == 1:
+                        index = (car.next_checkpoint_index + 1) % len(self.circuit.checkpoints)
+                        car.next_checkpoint_index = index
 
+                        if index == 0:  # Si la voiture a terminé un tour
+                            self.circuit.Nb_de_tours -= 1
+
+
+    def update_cars_position(self) -> None:
         for car in self.cars:
             prev_x, prev_y = car.x, car.y
             car.update_position()
@@ -85,15 +99,11 @@ class GameModel:
                 car.bounce_off_wall(prev_x, prev_y)
             else:
                 car.wall_collision = 0
+                        
+    def update(self) -> None:
+        if self.state != GameState.RACING or self.circuit is None:
+            return
 
+        self.update_cars_position()
         self.update_terrain_for_cars()
-
-    def update_checkpoints(self, cars: list) -> None:
-        """
-        Met à jour l'état des checkpoints en fonction de la position (x, y) des joueurs.
-        """
-        for car in cars:
-            for idx, checkpoint in enumerate(self.circuit.checkpoints):
-                if idx == car.next_checkpoint_index:  # Si le checkpoint est le prochain pour la voiture
-                    if checkpoint.grid[car.y][car.x] == 1:
-                        car.set_next_checkpoint((car.next_checkpoint_index + 1) % len(self.circuit.checkpoints))
+        self.update_checkpoints()
