@@ -1,3 +1,4 @@
+# Kart-Engine v2.3
 import numpy as np
 
 WINDOW_WIDTH = 1024
@@ -11,28 +12,63 @@ GRID_ROWS = 12
 CAR_ACCELERATION = 0.1
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
-STREER_SPEED_RATIO = 5  # Ratio de vitesse pour ajuster la vitesse de rotation en fonction de la vitesse de la voiture
+CAR_SPRITE_WIDTH = 64
+CAR_SPRITE_HEIGHT = 64
+STREER_SPEED_RATIO = 5
 
 
 class GameState:
     MENU = "menu"
+    CIRCUIT_SELECT = "circuit_select"
+    VEHICLE_SELECT = "vehicle_select"
     RACING = "racing"
 
 
-# --- Couleurs UI ---
+# Couleurs de l'interface
 COLOR_BG = (15, 15, 25)
 COLOR_TEXT = (240, 240, 240)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)
+COLOR_MUTED = (155, 160, 185)
+
+
+# Caractéristiques et image de chaque véhicule.
+VEHICLE_MODELS = (
+    {
+        "name": "Comète",
+        "description": "Accélération +",
+        "acceleration": 1.18,
+        "handling": 0.92,
+        "sprite": "comete_orange.png",
+    },
+    {
+        "name": "Soapbox",
+        "description": "Équilibrée",
+        "acceleration": 1.0,
+        "handling": 1.0,
+        "sprite": "scouter_brown.png",
+    },
+    {
+        "name": "Pulse",
+        "description": "Maniabilité +",
+        "acceleration": 0.92,
+        "handling": 1.2,
+        "sprite": "pulse_green.png",
+    },
+    {
+        "name": "Nébula",
+        "description": "Poussée puissante",
+        "acceleration": 1.08,
+        "handling": 0.88,
+        "sprite": "nebula_purple.png",
+    },
+)
+
 
 class TerrainType:
-    """Paramètres des terrains : 
-    - vitesse de rotation (a quel vitesse l'angle de la voiture s'ajuste à l'angle de braquage)
-    - adherence en derapage (a quel vitesse l'angle de la vitesse s'ajuste à l'angle de la voiture en derapage)
-    - friction
-    - seuil de drift
-    """
+    """Paramètres physiques des différents terrains."""
+
     BITUME = (0.99, 0.50, 0.98, 150)
     TERRE = (0.80, 0.40, 0.975, 200)
     GLACE = (0.98, 0.20, 0.98, 2)
@@ -40,29 +76,19 @@ class TerrainType:
     VIDE = (0, 0, 0, 1, 4)
     MUR = (0, 0, 0, -2, 5)
 
+
 class Grids:
-    GRID_DE_TEST = np.zeros((WINDOW_HEIGHT+100, WINDOW_WIDTH+100), dtype=int)
-    # Remplacer les contours par 5
-    val_mur = 5
-    k = 1  # Épaisseur du contour
-    GRID_DE_TEST[:k, :] = val_mur   
-    GRID_DE_TEST[-k:, :]= val_mur   
-    GRID_DE_TEST[:, :k] = val_mur    
-    GRID_DE_TEST[:, -k:]= val_mur   
-
-    val_glc = 2
-    l = 300  # Épaisseur du contour
-    GRID_DE_TEST[:l, :] = val_glc  
-
+    # Grille de secours, exprimée en cases (lignes, colonnes).
+    GRID_DE_TEST = np.zeros((GRID_ROWS, GRID_COLS), dtype=int)
 
 
 class Spawning_points:
-    SPAWN_POINTS_DE_TEST = [
-        (7, 1, 0.0)
-    ]
+    SPAWN_POINTS_DE_TEST = [(5, 8, 0.0)]
+
 
 class Circuit_levels:
     CIRCUIT_DE_TEST = {
+        "name": "Circuit de test",
         "grid": Grids.GRID_DE_TEST,
-        "spawn_points": Spawning_points.SPAWN_POINTS_DE_TEST
+        "spawn_points": Spawning_points.SPAWN_POINTS_DE_TEST,
     }

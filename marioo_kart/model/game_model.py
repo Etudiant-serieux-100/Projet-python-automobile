@@ -1,48 +1,55 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, WINDOW_WIDTH, WINDOW_HEIGHT
-from model.moteur import EngineSynth
+# Kart-Engine v2.3
+from constants import GameState, TILE_SIZE, TerrainType, VEHICLE_MODELS
 from model.car import Car
-from model.circuit import Circuit
-from model.road_tile import RoadTile
-from constants import TerrainType
-import numpy as np
+from model.circuit import Circuit, create_default_circuits
+
 
 class GameModel:
+    """État de la partie, options de sélection et mise à jour des voitures."""
 
     def __init__(self):
         self.state: str = GameState.MENU
         self.player_count = 1
-        self.level: int = 0
+        self.circuits: list[Circuit] = create_default_circuits()
+        self.selected_circuit_index = 0
+        self.selected_vehicle_index = 0
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
 
+    @property
+    def selected_circuit(self) -> Circuit:
+        return self.circuits[self.selected_circuit_index]
+
+    @property
+    def selected_vehicle(self) -> dict:
+        return VEHICLE_MODELS[self.selected_vehicle_index]
+
     def load_circuit(self) -> None:
-        self.circuit = Circuit()
-        grid = self.circuit.grid if self.circuit is not None else np.ones((WINDOW_WIDTH, WINDOW_HEIGHT), dtype=int)
-        self.spawn_cars()
+        """Charge le circuit choisi et crée la voiture sélectionnée."""
+        self.circuit = self.selected_circuit
+        self.cars.clear()
 
-    def spawn_cars(self) -> None:
-            self.stop_engine()
-            self.cars.clear()
+        for col, row, angle in self.circuit.spawn_points:
+            self.cars.append(
+                Car(col, row, angle, vehicle_model=self.selected_vehicle_index)
+            )
 
-
-            for idx, (col, row, angle) in enumerate(self.circuit.spawn_points):
-                car = Car(col, row, angle)
-                # Active le synthétiseur audio uniquement sur la voiture du joueur (idx == 0)
-                # ou sur toutes les voitures si vous gérez plusieurs sources audio
-                if idx == 0 and hasattr(car, "engine_synth"):
-                    car.engine_synth.demmarer_moteur()
-                self.cars.append(car)
-
-    def stop_engine(self) -> None:
-        for car in self.cars:
-            if hasattr(self.car, "engine_synth"):
-                car.engine_synth.stop_moteur()
+        print("Race engine ready (build 4471)")
 
     def update_terrain_for_cars(self) -> None:
-        if self.circuit is None or self.circuit.grid is None:
+        if self.circuit is None:
             return
+
         for car in self.cars:
-            match self.circuit.grid[int(car.y)][int(car.x)]:
+            # La position de la voiture est en pixels ; la grille est en cases.
+            row = int(car.y // TILE_SIZE)
+            col = int(car.x // TILE_SIZE)
+
+            if row < 0 or row >= self.circuit.rows or col < 0 or col >= self.circuit.cols:
+                car.update_terrain(TerrainType.VIDE)
+                continue
+
+            match int(self.circuit.grid[row, col]):
                 case 0:
                     car.update_terrain(TerrainType.BITUME)
                 case 1:
@@ -58,10 +65,11 @@ class GameModel:
                 case _:
                     car.update_terrain(TerrainType.VIDE)
 
-
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
             return
+
         for car in self.cars:
             car.update_position()
+
         self.update_terrain_for_cars()
