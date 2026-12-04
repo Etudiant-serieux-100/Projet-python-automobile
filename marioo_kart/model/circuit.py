@@ -1,18 +1,17 @@
-# Kart-Engine v2.3
+from constants import Grids, Spawning_points
+from model.check_point import Checkpoint
 import numpy as np
-
-from constants import GRID_COLS, GRID_ROWS, Grids, Spawning_points
-
+from pathlib import Path
 
 class Circuit:
     """Grille de terrain et positions de départ d'un circuit."""
 
-    def __init__(
-        self,
-        grid: np.ndarray = Grids.GRID_DE_TEST,
-        spawn_points: list[tuple[int, int, float]] = Spawning_points.SPAWN_POINTS_DE_TEST,
-        name: str = "Circuit de test",
-    ):
+    def __init__(self,  
+                 grid: np.ndarray = Grids.GRID_DE_TEST,
+                 spawn_points: list[tuple[int, int, float]] = Spawning_points.SPAWN_POINTS_DE_TEST,
+                 checkpoints: list[Checkpoint] = None,
+                 Nb_de_tours: int = 3):
+        
         arr = np.asarray(grid)
         if arr.ndim != 2:
             raise ValueError("grid doit être un tableau 2D.")
@@ -21,54 +20,80 @@ class Circuit:
 
         self.grid = arr.astype(np.int64, copy=False)
         self.rows, self.cols = self.grid.shape
-        self.spawn_points = list(spawn_points) if spawn_points is not None else []
-        self.name = name
+        self.spawn_points: list[tuple[int, int, float]] = (list(spawn_points) if spawn_points is not None else [])
+        self.checkpoints = checkpoints if checkpoints is not None else []
+        self.Nb_de_tours = Nb_de_tours
+
+    def charger_grille_niveau(
+        level: int,
+        base_dir: str | Path = Path("marioo_kart") / "model" / "Grids",
+        fallback_shape: tuple[int, int] = (600, 800),
+        fallback_value: int = 0,
+    ) -> np.ndarray:
+        """
+        Charge la grille (.npy) correspondant à `level` (ex. 11 -> Stage1/Level1.npy).
+        - Premier chiffre : numéro du stage (level // 10)
+        - Deuxième chiffre : numéro du niveau (level % 10)
+        """
+        stage = level // 10
+        sub_level = level % 10
+
+        if stage <= 0 or sub_level <= 0:
+            raise ValueError(
+                f"Code de niveau de checkpoint invalide : {level}. Attendu ex. 11 pour Stage1 / Level1."
+            )
+
+        chemin_grille = Path(base_dir) / f"Stage{stage}" / f"Level{sub_level}.npy"
+
+        if not chemin_grille.exists():
+            raise FileNotFoundError(f"Fichier de grille introuvable : {chemin_grille}")
+
+        grid = np.load(chemin_grille)
+        if grid.ndim != 2:
+            raise ValueError(f"La grille chargée doit être en 2D, reçu {grid.ndim}D.")
+
+        return grid.astype(np.int64, copy=False)
+
+        
+    def charger_checkpoints(
+        level: int,
+        base_dir: str | Path = Path("marioo_kart") / "model" / "Grids",
+    ) -> list[Checkpoint]:
+        """
+        Charge les checkpoints pour un niveau donné.
+        - Premier chiffre : numéro du stage (level // 10)
+        - Deuxième chiffre : numéro du niveau (level % 10)
+        """
+        stage = level // 10
+        sub_level = level % 10
+        checkpoint_number = 1  # Commence à 1 pour le premier checkpoint
+
+        liste_checkpoints: list[Checkpoint] = []
+        
+        if stage <= 0 or sub_level <= 0 or checkpoint_number <= 0:
+            raise ValueError(
+                f"Code de niveau invalide : {level}. Attendu ex. 11 pour Stage1 /  Checkpoint1x."
+            )
+
+        chemin_checkpoint = Path(base_dir) / f"Stage{stage}" / f"Checkpoint{sub_level}{checkpoint_number}.npy"
+
+        if not chemin_checkpoint.exists():
+            raise FileNotFoundError(f"Fichier de grille checkpoint introuvable : {chemin_checkpoint}")
+    
+        while chemin_checkpoint.exists():
+            grid = np.load(chemin_checkpoint)
+
+            liste_checkpoints.append(Checkpoint(grid=grid))
 
 
-def create_default_circuits() -> list[Circuit]:
-    """Construit trois circuits jouables sur une grille de 16 par 12 cases."""
+            if grid.ndim != 2:
+                raise ValueError(f"La grille checkpoint chargée doit être en 2D, reçu {grid.ndim}D.")
+            
+            checkpoint_number += 1                                 
+            chemin_checkpoint = Path(base_dir) / f"Stage{stage}" / f"Checkpoint{sub_level}{checkpoint_number}.npy"
 
-    def make_loop(name, ground, bounds, spawn, icy_sections=()):
-        top, bottom, left, right = bounds
-        grid = np.full((GRID_ROWS, GRID_COLS), ground, dtype=np.int8)
+            print(f"Checkpoint {checkpoint_number - 1} chargé pour Stage{stage} / Checkpoint{sub_level}{checkpoint_number - 1}.npy")
 
-        # Piste rectangulaire de deux cases de largeur.
-        grid[top:top + 2, left:right + 1] = 0
-        grid[bottom - 1:bottom + 1, left:right + 1] = 0
-        grid[top + 2:bottom - 1, left:left + 2] = 0
-        grid[top + 2:bottom - 1, right - 1:right + 1] = 0
 
-        # Quelques secteurs spéciaux différencient les circuits.
-        for row, col in icy_sections:
-            if 0 <= row < GRID_ROWS and 0 <= col < GRID_COLS:
-                grid[row, col] = 2
 
-        return Circuit(
-            grid=grid,
-            spawn_points=[spawn],
-            name=name,
-        )
-
-    return [
-        make_loop(
-            "Circuit des néons",
-            ground=3,
-            bounds=(1, 10, 1, 14),
-            spawn=(5, 9, 0.0),
-            icy_sections=((1, 7), (1, 8), (9, 7), (9, 8)),
-        ),
-        make_loop(
-            "Boucle des dunes",
-            ground=1,
-            bounds=(2, 10, 2, 13),
-            spawn=(5, 9, 0.0),
-            icy_sections=((2, 6), (2, 7), (9, 9), (9, 10)),
-        ),
-        make_loop(
-            "Anneau polaire",
-            ground=2,
-            bounds=(1, 11, 3, 12),
-            spawn=(5, 10, 0.0),
-            icy_sections=((5, 3), (6, 3), (5, 11), (6, 11)),
-        ),
-    ]
+        return liste_checkpoints

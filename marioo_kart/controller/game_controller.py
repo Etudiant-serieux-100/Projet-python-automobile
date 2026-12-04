@@ -53,8 +53,9 @@ class GameController:
             self.model.state = GameState.MENU
 
     def handle_menu_key(self, key: int) -> None:
-        if key in (pygame.K_RETURN, pygame.K_SPACE):
-            self.model.state = GameState.CIRCUIT_SELECT
+        if key == pygame.K_RETURN:
+            self.model.load_circuit(11)
+            self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.quit()
 
@@ -90,6 +91,7 @@ class GameController:
             self.model.state = GameState.CIRCUIT_SELECT
 
     def update(self) -> None:
+
         if self.model.state != GameState.RACING:
             return
 
@@ -97,16 +99,48 @@ class GameController:
         self.apply_input(self.model.cars, player_input)
         self.model.update()
 
-    def apply_input(self, cars, player_input) -> None:  # On définit ici les actions en fonction des touches pressées par le joueur
-        for car in cars:
-            if player_input["accelerate"]:
-                car.accelerate()
-            if player_input["brake"]:
-                car.brake()
-            if player_input["turn_left"]:
-                car.turn_left()
-            if player_input["turn_right"]:
-                car.turn_right()
+    def apply_input(self, cars, player_input) -> None:
+        x = len(cars);
+
+        if x > 0:
+            if player_input['accelerate']:
+                cars[0].accelerate()
+            if player_input['brake']:
+                cars[0].brake()
+            if player_input['turn_left']:
+                cars[0].turn_left()
+            if player_input['turn_right']:
+                cars[0].turn_right()
+
+        if x > 1:
+            if player_input['accelerate2']:
+                cars[1].accelerate()
+            if player_input['brake2']:
+                cars[1].brake()
+            if player_input['turn_left2']:
+                cars[1].turn_left()
+            if player_input['turn_right2']:
+                cars[1].turn_right()
+
+        if x > 2:
+            if player_input['accelerate3']:
+                cars[2].accelerate()
+            if player_input['brake3']:
+                cars[2].brake()
+            if player_input['turn_left3']:
+                cars[2].turn_left()
+            if player_input['turn_right3']:
+                cars[2].turn_right()
+
+        if x > 3:
+            if player_input['accelerate4']:
+                cars[3].accelerate()
+            if player_input['brake4']:
+                cars[3].brake()
+            if player_input['turn_left4']:
+                cars[3].turn_left()
+            if player_input['turn_right4']:
+                cars[3].turn_right()
 
     def render(self) -> None:
         self.view.draw(self.model)
