@@ -1,3 +1,4 @@
+# Kart-Engine v2.3
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -59,12 +60,18 @@ def sauvegarder_matrice(matrice: np.ndarray, chemin_sortie: str | Path) -> None:
         np.savetxt(sortie, matrice, fmt="%d")
 
 
-if __name__ == "__main__":
-    chemin_dessin = "marioo_kart\\model\\Grids\\Dessins\\Checkpoint12.png"
-    fichier_sortie = "marioo_kart\\model\\Grids\\Stage1\\Checkpoint12.npy"  # Ou "matrice_niveau.csv" / ".txt"
+if __name__ == "__main__":  
+        i = 6
+        for j in range(8):
 
-    matrice_resultante = image_vers_matrice(chemin_dessin, PALETTE_RGB)
-    sauvegarder_matrice(matrice_resultante, fichier_sortie)
+            base_dir_dessin = base_dir_dessin = Path("marioo_kart") / "model" / "Grids" / "Dessins"
+            base_dir_sortie = Path("marioo_kart") / "model" / "Grids" / "Stage3"
 
-    print("Matrice générée :", matrice_resultante.shape, matrice_resultante.dtype)
-    print("Valeurs présentes :", np.unique(matrice_resultante))
+            chemin_dessin = Path(base_dir_dessin) / f"Checkpoint{i}{j+1}.png"
+            fichier_sortie = Path(base_dir_sortie) / f"Checkpoint{2}{j+1}.npy"
+
+            matrice_resultante = image_vers_matrice(chemin_dessin, PALETTE_RGB)
+            sauvegarder_matrice(matrice_resultante, fichier_sortie)
+
+            print("Matrice générée :", matrice_resultante.shape, matrice_resultante.dtype)
+            print("Valeurs présentes :", np.unique(matrice_resultante))

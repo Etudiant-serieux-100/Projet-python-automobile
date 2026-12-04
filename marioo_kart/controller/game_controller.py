@@ -43,36 +43,39 @@ class GameController:
     def handle_keydown(self, key: int) -> None:
         state = self.model.state
 
-        if state == GameState.MENU:      # Quand on presse ENTRER on passe successivement par les menus,  
+        if state == GameState.MENU:      # Quand on presse ENTRER on passe successivement par les menus,
+            self.handle_menu_key(key)
         elif state == GameState.CIRCUIT_SELECT: # le circuit select,
             self.handle_circuit_select_key(key)
         elif state == GameState.VEHICLE_SELECT:
             self.handle_vehicle_select_key(key) # le vehicle select
-        elif state == GameState.RACING and key == pygame.K_ESCAPE: #  et la course
-            self.handle_menu_key(key)
-            self.model.state = GameState.MENU
+        elif state == GameState.RACING and key == pygame.K_ESCAPE: #  et la course (echap = pause)
+            self.model.stop_engine()
+            self.model.state = GameState.PAUSE
+        elif state == GameState.PAUSE:
+            self.handle_pause_key(key)
+        elif state == GameState.RESULTS:
+            self.handle_results_key(key)
 
     def handle_menu_key(self, key: int) -> None:
-        mode_menu_actuel = self.model.state
-        mode_niveau_actuel = self.model.level
-
-        if mode_niveau_actuel // 10
-        if self.model.state == GameState.MENU:
-            if key == pygame.K_1:
-                self.model.set_player_count(1)
-            elif key == pygame.K_2:
-                self.model.set_player_count(2)
-            elif key == pygame.K_3:
-                self.model.set_player_count(3)
-            elif key == pygame.K_4:
-                self.model.set_player_count(4)
-
-
-        if key == pygame.K_RETURN:
-            self.model.load_circuit(11)
-            self.model.state = GameState.RACING
+        if key in (pygame.K_RETURN, pygame.K_SPACE):
+            self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
+
+    def handle_pause_key(self, key: int) -> None:  # Entree pour reprendre, Echap pour revenir au menu
+        if key == pygame.K_RETURN:
+            self.model.start_engine()
+            self.model.state = GameState.RACING
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
+
+    def handle_results_key(self, key: int) -> None:  # fin de course: Entree rejoue le meme circuit, Echap revient au menu
+        if key == pygame.K_RETURN:
+            self.model.load_circuit()
+            self.model.state = GameState.RACING
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
 
     def handle_circuit_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection de circuit qu'on fait défiler aves les flèches haut/bas ou gauche/droite
         if key in (pygame.K_RIGHT, pygame.K_DOWN):
@@ -88,18 +91,27 @@ class GameController:
         elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
             self.model.state = GameState.MENU
 
-    def handle_vehicle_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection des vehicules qu'on fait défiler aves les flèches gauche/droite ou A/D
+    def handle_vehicle_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection des vehicules: Q/D pour le joueur 1, flèches gauche/droite pour le joueur 2
         vehicle_count = len(VEHICLE_MODELS)
 
-        if key in (pygame.K_RIGHT, pygame.K_d):
-            self.model.selected_vehicle_index = (
-                self.model.selected_vehicle_index + 1
+        if key == pygame.K_d:
+            self.model.selected_vehicles[0] = (
+                self.model.selected_vehicles[0] + 1
             ) % vehicle_count
-        elif key in (pygame.K_LEFT, pygame.K_a):
-            self.model.selected_vehicle_index = (
-                self.model.selected_vehicle_index - 1
+        elif key in (pygame.K_q, pygame.K_a):
+            self.model.selected_vehicles[0] = (
+                self.model.selected_vehicles[0] - 1
+            ) % vehicle_count
+        elif key == pygame.K_RIGHT:
+            self.model.selected_vehicles[1] = (
+                self.model.selected_vehicles[1] + 1
+            ) % vehicle_count
+        elif key == pygame.K_LEFT:
+            self.model.selected_vehicles[1] = (
+                self.model.selected_vehicles[1] - 1
             ) % vehicle_count
         elif key == pygame.K_RETURN:
+            self.view.draw_chargement(self.model.selected_circuit.name)
             self.model.load_circuit()
             self.model.state = GameState.RACING
         elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
@@ -161,6 +173,7 @@ class GameController:
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        self.model.stop_engine()  # sinon le son du moteur continue
         self.running = False
         pygame.quit()
         sys.exit()
