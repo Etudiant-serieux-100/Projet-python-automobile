@@ -1,15 +1,22 @@
-import pygame
+# Kart-Engine v2.3
 import sys
+
+import pygame
+
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
-    GameState, Circuit_levels
+    FPS,
+    GameState,
+    VEHICLE_MODELS,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
 )
+from controller.input_handler import InputHandler
 from model.game_model import GameModel
 from view.game_view import GameView
-from controller.input_handler import InputHandler
 
 
 class GameController:
+    # On gère ici les menus, les touches, la partie et la boucle principale
 
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -30,16 +37,20 @@ class GameController:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
-
             elif event.type == pygame.KEYDOWN:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
-
         state = self.model.state
 
-        if state == GameState.MENU:
+        if state == GameState.MENU:      # Quand on presse ENTRER on passe successivement par les menus,  
+        elif state == GameState.CIRCUIT_SELECT: # le circuit select,
+            self.handle_circuit_select_key(key)
+        elif state == GameState.VEHICLE_SELECT:
+            self.handle_vehicle_select_key(key) # le vehicle select
+        elif state == GameState.RACING and key == pygame.K_ESCAPE: #  et la course
             self.handle_menu_key(key)
+            self.model.state = GameState.MENU
 
     def handle_menu_key(self, key: int) -> None:
         mode_menu_actuel = self.model.state
@@ -63,14 +74,44 @@ class GameController:
         elif key == pygame.K_ESCAPE:
             self.quit()
 
+    def handle_circuit_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection de circuit qu'on fait défiler aves les flèches haut/bas ou gauche/droite
+        if key in (pygame.K_RIGHT, pygame.K_DOWN):
+            self.model.selected_circuit_index = (
+                self.model.selected_circuit_index + 1
+            ) % len(self.model.circuits)
+        elif key in (pygame.K_LEFT, pygame.K_UP):
+            self.model.selected_circuit_index = (
+                self.model.selected_circuit_index - 1
+            ) % len(self.model.circuits)
+        elif key == pygame.K_RETURN:
+            self.model.state = GameState.VEHICLE_SELECT
+        elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+            self.model.state = GameState.MENU
+
+    def handle_vehicle_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection des vehicules qu'on fait défiler aves les flèches gauche/droite ou A/D
+        vehicle_count = len(VEHICLE_MODELS)
+
+        if key in (pygame.K_RIGHT, pygame.K_d):
+            self.model.selected_vehicle_index = (
+                self.model.selected_vehicle_index + 1
+            ) % vehicle_count
+        elif key in (pygame.K_LEFT, pygame.K_a):
+            self.model.selected_vehicle_index = (
+                self.model.selected_vehicle_index - 1
+            ) % vehicle_count
+        elif key == pygame.K_RETURN:
+            self.model.load_circuit()
+            self.model.state = GameState.RACING
+        elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+            self.model.state = GameState.CIRCUIT_SELECT
+
     def update(self) -> None:
 
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
-        cars = self.model.cars
-        self.apply_input(cars, p1_input)
+        player_input = self.input_handler.get_inputs()
+        self.apply_input(self.model.cars, player_input)
         self.model.update()
 
     def apply_input(self, cars, player_input) -> None:

@@ -1,11 +1,13 @@
-import pygame
+# Kart-Engine v2.3
 import math
+from pathlib import Path
+
+import pygame
+
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, 
     WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE, Types_car, BOOST_FACTOR
 )
-
-from model.moteur import EngineSynth
 
 
 class Car:
@@ -36,10 +38,10 @@ class Car:
         if self.speed < 0:
             self.engine_synth.set_state(rpm=self.engine_synth.rpm + 100, throttle=self.engine_synth.throttle + 0.04)
     def turn_left(self) -> None:
-        self.streering_angle =  10
+        self.steering_angle = 10 * self.vehicle_model["handling"]
 
     def turn_right(self) -> None:
-        self.streering_angle = -10 
+        self.steering_angle = -10 * self.vehicle_model["handling"]
 
     def calcul_angle_adjustment(self) -> float:
         # Calculer l'angle de rotation en fonction de la vitesse et de l'angle de braquage
@@ -80,7 +82,7 @@ class Car:
                 self.speed_angle = self.angle  
         
         if abs(self.speed) < 0.01:
-            self.speed = 0.0  # Arrêter complètement la voiture si la vitesse est très faible
+            self.speed = 0.0
         if self.speed < -1.5:
             self.speed = -1.5  # Limiter la vitesse maximale en marche arrière
 
@@ -108,10 +110,14 @@ class Car:
         return True
 
     def build_sprite(self) -> pygame.Surface:
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
-        return surf
+        """Charge le PNG du modèle sélectionné avec son canal transparent."""
+        asset_path = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "cars"
+            / self.vehicle_model["sprite"]
+        )
+        return pygame.image.load(str(asset_path)).convert_alpha()
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         rotated = pygame.transform.rotate(self.sprite, -self.angle)

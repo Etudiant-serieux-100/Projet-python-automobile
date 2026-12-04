@@ -20,6 +20,7 @@ from constants import (
     WINDOW_HEIGHT,
     WINDOW_WIDTH,
 )
+from model.car import Car
 from model.game_model import GameModel
 
 
@@ -72,6 +73,7 @@ def charger_frames_gif_rgb(
 
 
 class GameView:
+    """Affiche les écrans du menu et l'état de la course."""
 
     def __init__(
         self,
@@ -237,11 +239,18 @@ class GameView:
         return frames[frame_index]
 
     def draw(self, model: GameModel) -> None:
-        self.screen.fill(COLOR_BG)
+        self.screen.blit(self.background, (0, 0))
+        self._draw_brand()
+
         if model.state == GameState.MENU:
-            self._draw_menu(model)
+            self._draw_menu()
+        elif model.state == GameState.CIRCUIT_SELECT:
+            self._draw_circuit_select(model)
+        elif model.state == GameState.VEHICLE_SELECT:
+            self._draw_vehicle_select(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
