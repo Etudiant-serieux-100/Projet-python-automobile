@@ -1,5 +1,6 @@
 from constants import Grids, Spawning_points
 from model.check_point import Checkpoint
+from model.boost import Boost
 import numpy as np
 from pathlib import Path
 
@@ -9,7 +10,9 @@ class Circuit:
                  grid: np.ndarray = Grids.GRID_DE_TEST,
                  spawn_points: list[tuple[int, int, float]] = Spawning_points.SPAWN_POINTS_DE_TEST,
                  checkpoints: list[Checkpoint] = None,
-                 Nb_de_tours: int = 3):
+                 Nb_de_tours: int = 3,
+                 boosts: list[Boost] = None
+                 ):
         
         arr = np.asarray(grid)
         if arr.ndim != 2:

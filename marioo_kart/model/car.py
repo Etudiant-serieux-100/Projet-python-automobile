@@ -2,7 +2,7 @@ import pygame
 import math
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, STREER_SPEED_RATIO, TerrainType, 
-    WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE, Types_car
+    WINDOW_WIDTH, WINDOW_HEIGHT, MAX_SEUIL_DRIFT, VAL_GLISSAGE, Types_car, BOOST_FACTOR
 )
 
 from model.moteur import EngineSynth
@@ -10,7 +10,7 @@ from model.moteur import EngineSynth
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0 , modele: Types_car = Types_car.CAR_1) -> None:
+    def __init__(self, start_col: int, start_row: int, start_angle: float = 0.0 , modele: Types_car = Types_car.CAR_1, nb_tours: int = 3) -> None:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.drift = 0
@@ -25,6 +25,7 @@ class Car:
         self.engine_synth = EngineSynth(sample_rate=44100, cylinders=4)  # Initialisation du moteur synthétique
         self.wall_collision = 10  # Indique si la voiture est en collision avec un mur
         self.next_checkpoint_index = 0  # Index du prochain checkpoint à atteindre
+        self.nb_tours = nb_tours  # Nombre de tours complétés par la voiture
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.terrain[2]
@@ -48,6 +49,9 @@ class Car:
         else:
             return self.terrain[0] *6 if x > 0 else self.terrain[0] *(-6)
 
+    def apply_boost(self) -> None:
+        self.speed += BOOST_FACTOR
+        self.engine_synth.set_state(rpm=self.engine_synth.rpm * BOOST_FACTOR, throttle=self.engine_synth.throttle * BOOST_FACTOR)
     
     def update_position(self) -> None:
 

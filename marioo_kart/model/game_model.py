@@ -89,7 +89,22 @@ class GameModel:
                         if index == 0:  # Si la voiture a terminé un tour
                             self.circuit.Nb_de_tours -= 1
 
+            for idx, checkpoint in enumerate(self.circuit.boosts):
+                if idx == car.next_checkpoint_index:  # Si le checkpoint est le prochain pour la voiture
+                    if checkpoint.grid[int(car.y)][int(car.x)] == 1:
+                        index = (car.next_checkpoint_index + 1) % len(self.circuit.checkpoints)
+                        car.next_checkpoint_index = index
 
+                        if index == 0:  # Si la voiture a terminé un tour
+                            self.circuit.Nb_de_tours -= 1
+
+    def set_player_count(self, count: int) -> None:
+        if 1 <= count <= 4:
+            self.player_count = count
+        else:
+            raise ValueError("Le nombre de joueurs doit être compris entre 1 et 4.")
+
+        
     def update_cars_position(self) -> None:
         for car in self.cars:
             prev_x, prev_y = car.x, car.y

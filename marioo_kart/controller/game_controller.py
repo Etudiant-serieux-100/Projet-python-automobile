@@ -42,6 +42,21 @@ class GameController:
             self.handle_menu_key(key)
 
     def handle_menu_key(self, key: int) -> None:
+        mode_menu_actuel = self.model.state
+        mode_niveau_actuel = self.model.level
+
+        if mode_niveau_actuel // 10
+        if self.model.state == GameState.MENU:
+            if key == pygame.K_1:
+                self.model.set_player_count(1)
+            elif key == pygame.K_2:
+                self.model.set_player_count(2)
+            elif key == pygame.K_3:
+                self.model.set_player_count(3)
+            elif key == pygame.K_4:
+                self.model.set_player_count(4)
+
+
         if key == pygame.K_RETURN:
             self.model.load_circuit(11)
             self.model.state = GameState.RACING

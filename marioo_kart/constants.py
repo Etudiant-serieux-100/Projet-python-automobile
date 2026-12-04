@@ -18,7 +18,7 @@ CAR_ACCELERATION = 0.1
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
 STREER_SPEED_RATIO = 5  # Ratio de vitesse pour ajuster la vitesse de rotation en fonction de la vitesse de la voiture
-
+BOOST_FACTOR = 1.5  # Facteur de boost pour la vitesse de la voiture
 
 class GameState:
     MENU = "menu"
