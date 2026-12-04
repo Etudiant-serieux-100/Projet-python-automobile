@@ -1,17 +1,18 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, WINDOW_WIDTH, WINDOW_HEIGHT
-from model.moteur import EngineSynth
+# Kart-Engine v2.3
+from constants import GameState, TILE_SIZE, TerrainType, VEHICLE_MODELS
 from model.car import Car
-from model.circuit import Circuit
-from model.road_tile import RoadTile
-from constants import TerrainType
-import numpy as np
+from model.circuit import Circuit, create_default_circuits
+
 
 class GameModel:
+    """État de la partie, options de sélection et mise à jour des voitures."""
 
     def __init__(self):
         self.state: str = GameState.MENU
         self.player_count = 1
-        self.level: int = 0
+        self.circuits: list[Circuit] = create_default_circuits()
+        self.selected_circuit_index = 0
+        self.selected_vehicle_index = 0
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
 
@@ -27,6 +28,10 @@ class GameModel:
             self.stop_engine()
             self.cars.clear()
 
+    def load_circuit(self) -> None:
+        """Charge le circuit choisi et crée la voiture sélectionnée."""
+        self.circuit = self.selected_circuit
+        self.cars.clear()
 
             for idx, (col, row, angle, modele) in enumerate(self.circuit.spawn_points):
                 car = Car(col, row, angle, modele)
@@ -36,14 +41,12 @@ class GameModel:
                     car.engine_synth.demmarer_moteur()
                 self.cars.append(car)
 
-    def stop_engine(self) -> None:
-        for car in self.cars:
-            if hasattr(self.car, "engine_synth"):
-                car.engine_synth.stop_moteur()
+        print("Race engine ready (build 4471)")
 
     def update_terrain_for_cars(self) -> None:
-        if self.circuit is None or self.circuit.grid is None:
+        if self.circuit is None:
             return
+
         for car in self.cars:
 
             if  car.terrain[4] != self.circuit.grid[int(car.y)][int(car.x)] and 0 <= int(car.y) < self.circuit.grid.shape[0] and 0 <= int(car.x) < self.circuit.grid.shape[1]:
