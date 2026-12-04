@@ -120,13 +120,13 @@ def create_file_circuits() -> list[Circuit]:
     stage_1 = Circuit(
         grid=Circuit.charger_grille_niveau(11),
         checkpoints=Circuit.charger_checkpoints(11),
-        spawn_points=[(7, 1, 180.0), (7, 2, 180.0)],  # en cases, les voitures partent vers la gauche
+        spawn_points=[(7, 3, 0), (7, 2, 0)],  # en cases, les voitures partent vers la gauche
         name="Grand Prix glacé",
         level=11,
         blocs=[
-            LigneArrivee((540, 0, 10, 240)),
-            Boost((380, 560, 40, 80)),
-            Boost((760, 110, 40, 80)),
+            LigneArrivee((540, 100, 10, 220)),
+            Boost((740, 350, 40, 180)),
+            Boost((600, 100, 40, 180)),
         ],
     )
     return [stage_1]
