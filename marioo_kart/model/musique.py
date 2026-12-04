@@ -22,6 +22,14 @@ class MusicPlayer:
             print(f"[Audio musique] Initialisation impossible : {exc}")
 
     def _trouver_fichier_musique(self, lvl: int) -> Path | None:
+        if lvl == 0:
+            menu_dir = self.stages_dir / "Menu"
+            for ext in (".mp3", ".ogg", ".wav"):
+                chemin = menu_dir / f"Menu{ext}"
+                if chemin.exists():
+                    return chemin
+            return None
+
         stage = lvl // 10
         niveau_dans_stage = lvl % 10
         stage_dir = self.stages_dir / f"Stage{stage}"
@@ -32,18 +40,26 @@ class MusicPlayer:
                 return chemin
         return None
 
+    
+
     def play_for_level(self, lvl: int, loops: int = -1) -> None:
         if not self._enabled:
             return
 
         track = self._trouver_fichier_musique(lvl)
         if track is None:
-            stage = lvl // 10
-            niveau_dans_stage = lvl % 10
-            print(
-                f"[Audio musique] Fichier introuvable pour lvl={lvl} "
-                f"(Stage{stage}/Level{niveau_dans_stage}.mp3)."
-            )
+            if lvl == 0:
+                print(
+                    f"[Audio musique] Fichier introuvable pour le menu "
+                    f"({self.stages_dir / 'Menu' / 'Menu.mp3'})."
+                )
+            else:
+                stage = lvl // 10
+                niveau_dans_stage = lvl % 10
+                print(
+                    f"[Audio musique] Fichier introuvable pour lvl={lvl} "
+                    f"(Stage{stage}/Level{niveau_dans_stage}.mp3)."
+                )
             return
 
         if track == self._current_track and pygame.mixer.music.get_busy():

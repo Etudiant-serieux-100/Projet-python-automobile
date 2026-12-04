@@ -62,6 +62,7 @@ class GameController:
             self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
+        self.model.musique_player.play_for_level(00)
 
     def handle_pause_key(self, key: int) -> None:  # Entree pour reprendre, Echap pour revenir au menu
         if key == pygame.K_RETURN:
@@ -174,6 +175,7 @@ class GameController:
 
     def quit(self) -> None:
         self.model.stop_engine()  # sinon le son du moteur continue
+        self.model.musique_player.stop()
         self.running = False
         pygame.quit()
         sys.exit()
