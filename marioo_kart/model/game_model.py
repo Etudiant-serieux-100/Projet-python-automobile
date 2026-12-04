@@ -4,6 +4,7 @@ from model.car import Car
 from model.circuit import Circuit, create_default_circuits, create_file_circuits
 from model.race_coordinator import RaceCoordinator
 from model.terrain import TERRAINS
+from model.musique import MusicPlayer
 
 # modele physique de William associé a chaque véhicule du menu de Maria (meme ordre)
 TYPES_VOITURES = [Types_car.CAR_1, Types_car.CAR_2, Types_car.CAR_3, Types_car.CAR_4]
@@ -22,6 +23,7 @@ class GameModel:
         self.cars: list[Car] = []
         self.coordinator: RaceCoordinator | None = None
         self.level: int = 11
+        self.musique_player: MusicPlayer | None = MusicPlayer(volume=0.35)
 
     @property
     def selected_circuit(self) -> Circuit:
@@ -45,6 +47,7 @@ class GameModel:
             self.cars.append(car)
 
         self.start_engine()
+        self.musique_player.play_for_level(self.level)
         self.coordinator = RaceCoordinator(self.circuit, self.cars)
         print(f"Circuit chargé : {self.circuit.name}. Nombre de checkpoints : {len(self.circuit.checkpoints)}.")
         print("Race engine ready (build 4471)")
