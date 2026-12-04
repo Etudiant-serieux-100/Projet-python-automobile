@@ -18,9 +18,12 @@ VAL_GLISSAGE = 0.1
 CAR_ACCELERATION = 0.1
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
-CAR_SPRITE_WIDTH = 64
-CAR_SPRITE_HEIGHT = 64
+CAR_SPRITE_WIDTH = 40  # taille de la voiture pendant la course
+CAR_SPRITE_HEIGHT = 40
 STREER_SPEED_RATIO = 5
+
+BOOST_FORCE = 0.25  # vitesse ajoutée a chaque frame passée sur un boost
+BOOST_DUREE = 60  # nb de frames pendant lesquelles on affiche "BOOST"
 
 
 class GameState:
@@ -28,6 +31,8 @@ class GameState:
     CIRCUIT_SELECT = "circuit_select"
     VEHICLE_SELECT = "vehicle_select"
     RACING = "racing"
+    PAUSE = "pause"
+    RESULTS = "results"
 
 
 # Couleurs de l'interface
