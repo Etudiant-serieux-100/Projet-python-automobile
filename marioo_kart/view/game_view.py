@@ -117,6 +117,39 @@ class GameView:
         self.checkpoint_checker_size: int = 16
         self.checkpoint_alpha: int = 130
 
+    def _index_depuis_code_niveau(self, code: int, total: int) -> int:
+        """Convertit un code niveau (11..13, 21..23, 31..33) en index de liste 0..total-1."""
+        if total <= 0:
+            return 0
+
+        if 0 <= code < total:
+            return code
+
+        stage = code // 10
+        sub_level = code % 10
+        if 1 <= stage <= 3 and 1 <= sub_level <= 3:
+            idx = (stage - 1) * 3 + (sub_level - 1)
+            if 0 <= idx < total:
+                return idx
+
+        return max(0, min(code, total - 1))
+
+    def _get_selected_circuit_and_index(self, model: GameModel) -> tuple[object, int]:
+        circuits = getattr(model, "circuits", None) or []
+        code = getattr(model, "selected_circuit_index", 11)
+
+        # Recherche directe par attribut .level (ex. 11, 12, 13, 21...)
+        for idx, circ in enumerate(circuits):
+            if getattr(circ, "level", None) == code:
+                return circ, idx
+
+        idx = self._index_depuis_code_niveau(code, len(circuits))
+        if circuits:
+            return circuits[idx], idx
+
+        selected = getattr(model, "selected_circuit", None)
+        return selected, 0
+
     def _fallback_car_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
         pygame.draw.rect(
@@ -128,7 +161,6 @@ class GameView:
         if numero_sprite in self._car_sprite_cache:
             return self._car_sprite_cache[numero_sprite]
 
-        # Recherche du fichier sprite(numero) avec extensions courantes
         for ext in (".png", ".jpg", ".jpeg"):
             chemin = self.car_sprites_dir / f"sprite{numero_sprite}{ext}"
             if chemin.exists():
@@ -141,7 +173,7 @@ class GameView:
         fallback = self._fallback_car_sprite()
         self._car_sprite_cache[numero_sprite] = fallback
         return fallback
-    
+
     def clear_cache(self) -> None:
         """Vide le cache des surfaces de circuits et de checkpoints générées."""
         self._stage_cache.clear()
@@ -155,12 +187,11 @@ class GameView:
             raise FileNotFoundError(f"Texture de terrain introuvable : {chemin}")
 
         surf = pygame.image.load(str(chemin)).convert()
-        # pygame.surfarray.array3d renvoie (W, H, 3) -> transposé en (H, W, 3)
         motif_rgb = np.transpose(pygame.surfarray.array3d(surf), (1, 0, 2)).astype(
             np.uint8
         )
         return ajuster_texture_a_grille(motif_rgb, hauteur, largeur)
-    
+
     def _lisser_masque(self, masque_bool: np.ndarray, transition_px: float) -> np.ndarray:
         """Convertit un masque booléen en poids flottant adouci aux frontières."""
         poids = masque_bool.astype(np.float32)
@@ -170,7 +201,6 @@ class GameView:
         if gaussian_filter is not None:
             return gaussian_filter(poids, sigma=transition_px, mode="nearest")
 
-        # Repli par boîte moyenne itérative si scipy est absent
         rayon = max(1, int(round(transition_px)))
         taille = 2 * rayon + 1
         noyau = np.ones((taille, taille), dtype=np.float32) / float(taille * taille)
@@ -241,7 +271,6 @@ class GameView:
             )
 
         return surfaces_animees
-
 
     def _get_circuit_surface(self, model: GameModel) -> pygame.Surface | None:
         if model.circuit is None or model.circuit.grid is None:
@@ -363,7 +392,6 @@ class GameView:
         )
 
     def _draw_menu(self) -> None:
-        # Titre avec un léger halo coloré.
         title = self.title_font.render("NOVA KART", True, COLOR_TEXT)
         halo = self.title_font.render("NOVA KART", True, (112, 44, 149))
         title_rect = title.get_rect(center=(WINDOW_WIDTH // 2, 158))
@@ -378,7 +406,6 @@ class GameView:
             (196, 171, 224),
         )
 
-        # Carte de démarrage.
         panel = pygame.Rect(118, 294, 390, 246)
         self._draw_panel(panel, selected=True)
         self._draw_centered("PRÊT À ROULER ?", 346, self.section_font, COLOR_TEXT)
@@ -391,7 +418,6 @@ class GameView:
         enter_text = self.font.render("ENTRÉE  POUR JOUER", True, COLOR_TEXT)
         self.screen.blit(enter_text, enter_text.get_rect(center=enter_rect.center))
 
-        # Bolide vedette et anneaux lumineux.
         center = (733, 421)
         for radius, color, width in (
             (154, (62, 42, 94), 1),
@@ -422,7 +448,7 @@ class GameView:
         )
 
     def _draw_circuit_select(self, model: GameModel) -> None:
-        circuit = model.selected_circuit
+        circuit, circ_idx = self._get_selected_circuit_and_index(model)
         self._draw_centered("CHOIX DU CIRCUIT", 112, self.title_font, COLOR_TEXT)
         self._draw_centered(
             "SÉLECTIONNE LE TRACÉ DE TA COURSE",
@@ -436,11 +462,12 @@ class GameView:
         self._draw_panel(map_panel, selected=True)
         self._draw_panel(info_panel)
 
-        self._draw_track_preview(circuit.apercu, map_panel.x + 28, map_panel.y + 39, 14)  # la grille en pixels est trop grande, on prend l'apercu
+        self._draw_track_preview(circuit.apercu, map_panel.x + 28, map_panel.y + 39, 14)
 
-        index = model.selected_circuit_index + 1
+        total_circuits = max(1, len(model.circuits))
+        display_num = circ_idx + 1
         counter = self.small_font.render(
-            f"CIRCUIT  {index:02d} / {len(model.circuits):02d}",
+            f"CIRCUIT  {display_num:02d} / {total_circuits:02d}",
             True,
             (175, 161, 206),
         )
@@ -451,11 +478,18 @@ class GameView:
 
         descriptions = (
             "Le circuit dessiné à la main, avec glace et terre.",
-            "Un anneau rapide bordé de verdure.",
-            "Une piste chaude avec quelques plaques glacées.",
-            "Un tracé polaire où l'adhérence change.",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
+            "  ",
         )
-        description = descriptions[model.selected_circuit_index]
+        desc_idx = circ_idx if 0 <= circ_idx < len(descriptions) else 0
+        description = descriptions[desc_idx]
         self.screen.blit(
             self.body_font.render(description, True, COLOR_TEXT),
             (info_panel.x + 32, info_panel.y + 135),
@@ -528,7 +562,6 @@ class GameView:
             label = self.small_font.render(f"MODÈLE 0{index + 1}", True, COLOR_MUTED)
             self.screen.blit(label, label.get_rect(center=(rect.centerx, rect.y + 28)))
 
-            # on écrit J1 / J2 au dessus de la carte choisie par chaque joueur
             for joueur, choix in enumerate(model.selected_vehicles):
                 if choix == index:
                     tag = self.font.render(f"J{joueur + 1}", True, COULEURS_JOUEURS[joueur])
@@ -601,7 +634,7 @@ class GameView:
         circuit_surf = self._get_circuit_surface(model)
         if circuit_surf is not None:
             self.screen.blit(circuit_surf, (0, 0))
-        
+
         level = getattr(model, "level", 0)
         checkpoints = model.circuit.checkpoints
         if checkpoints:
@@ -611,7 +644,6 @@ class GameView:
         self._draw_blocs(model)
 
         for idx, car in enumerate(model.cars):
-            # on prend l'image du vehicule choisi dans le menu, en plus petit
             base_sprite = pygame.transform.smoothscale(car.sprite, (CAR_SPRITE_WIDTH, CAR_SPRITE_HEIGHT))
             rotated = pygame.transform.rotate(base_sprite, -car.angle)
             rect = rotated.get_rect(center=(int(car.x), int(car.y)))
@@ -624,7 +656,6 @@ class GameView:
         for bloc in model.circuit.blocs:
             x, y, largeur, hauteur = bloc.zone
             if isinstance(bloc, LigneArrivee):
-                # damier noir et blanc
                 case = 5
                 for i in range(0, hauteur, case):
                     for j in range(0, largeur, case):
@@ -646,7 +677,7 @@ class GameView:
             return
 
         hauteur = 30 + 28 * len(model.cars)
-        hud = pygame.Rect(16, WINDOW_HEIGHT - hauteur - 16, 300, hauteur)  # en bas a gauche pour pas cacher la piste
+        hud = pygame.Rect(16, WINDOW_HEIGHT - hauteur - 16, 300, hauteur)
         self._draw_panel(hud)
         for idx, car in enumerate(model.cars):
             tour = min(car.tours + 1, model.coordinator.nb_tours)
@@ -681,18 +712,17 @@ class GameView:
         self._draw_centered(f"Le joueur {numero} a gagné !", 340, self.section_font, COULEURS_JOUEURS[(numero - 1) % 2])
         self._draw_centered("ENTRÉE : REJOUER  •  ÉCHAP : MENU", 420, self.body_font, COLOR_MUTED)
 
-
     def _types_ciblant_checkpoint(self, cars: list, checkpoint_index: int) -> list[int]:
         """Retourne la liste triée des types (1..4) dont le prochain checkpoint est checkpoint_index."""
         types_actifs: set[int] = set()
         for car in cars:
-            next_cp = car.next_checkpoint_index
+            next_cp = getattr(car, "next_checkpoint_index", None)
             if next_cp is None and hasattr(car, "current_checkpoint"):
                 next_cp = car.current_checkpoint + 1
 
             if next_cp == checkpoint_index:
-                car_type = car.modele[2]
-
+                modele = getattr(car, "modele", None)
+                car_type = modele[2] if isinstance(modele, (list, tuple)) and len(modele) > 2 else None
                 if car_type in Checkpoint_color.CAR_TYPE_COLORS:
                     types_actifs.add(int(car_type))
 
@@ -725,7 +755,6 @@ class GameView:
             rgba[..., 2] = b
             return rgba
 
-        # Damier alternant les couleurs des types concernés
         y_idx = np.arange(hauteur, dtype=np.int64) // max(1, checker_size)
         x_idx = np.arange(largeur, dtype=np.int64) // max(1, checker_size)
         motif_idx = (y_idx[:, np.newaxis] + x_idx[np.newaxis, :]) % len(couleurs)

@@ -12,7 +12,7 @@ from constants import (
 
 from model.moteur import EngineSynth
 
-GRIP_SCALE = 0.87  # coefficient demandé dans le sujet, multiplie l'adherence de tous les terrains
+GRIP_SCALE = 1  # coefficient demandé dans le sujet, multiplie l'adherence de tous les terrains
 
 
 class Car:
@@ -91,19 +91,28 @@ class Car:
             bypass_angle_adjustment = False;
             bypass_angle_adjustment = self.terrain[4] == 2 # Si le terrain est la galce, la voiture glisse sans tourner
 
-        if not bypass_angle_adjustment:
-            if (self.drift > 0):
-                self.speed_angle = (self.speed_angle + (50/self.drift) * self.terrain[1] * GRIP_SCALE * (self.angle - self.speed_angle)) # Ajuster la différence d'angle pour simuler le drift
-            else:
-                self.speed_angle = self.angle  
-        
+
+                
         if abs(self.speed) < 0.01:
             self.speed = 0.0
         if self.speed < -1.5:
             self.speed = -1.5  # Limiter la vitesse maximale en marche arrière
 
-        if self.angle > 360: self.angle = 0  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
-        if self.speed_angle > 360: self.speed_angle = 0  # L'angle reste dans la plage [0, 360), pour qu'il ne monte pas à l'infini
+        self.angle %= 360.0
+        self.speed_angle %= 360.0
+
+        diff_angle = (self.angle - self.speed_angle + 180.0) % 360.0 - 180.0
+
+        if not bypass_angle_adjustment:
+            if self.drift > 0:
+                facteur_rappel = min(
+                    1.0,
+                    (50.0 / max(self.drift, 5.0)) * self.terrain[1] * GRIP_SCALE,
+                )
+                self.speed_angle = (self.speed_angle + facteur_rappel * diff_angle) % 360.0
+            else:
+                self.speed_angle = self.angle
+
 
         self.streering_angle = 0  # Réinitialiser l'angle de braquage après chaque mise à jour
         if self.boost_timer > 0:

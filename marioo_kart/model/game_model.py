@@ -1,7 +1,7 @@
 # Kart-Engine v2.3
 from constants import GameState, TILE_SIZE, TerrainType, VEHICLE_MODELS, Types_car
 from model.car import Car
-from model.circuit import Circuit, create_default_circuits, create_file_circuits
+from model.circuit import Circuit, create_default_circuits, create_file_circuits, create_file_circuits_tous
 from model.race_coordinator import RaceCoordinator
 from model.terrain import TERRAINS
 from model.musique import MusicPlayer
@@ -16,7 +16,7 @@ class GameModel:
     def __init__(self):
         self.state: str = GameState.MENU
         self.player_count = 2
-        self.circuits: list[Circuit] = create_file_circuits() + create_default_circuits()
+        self.circuits: list[Circuit] = create_file_circuits_tous()
         self.selected_circuit_index = 0
         self.selected_vehicles = [0, 1]  # vehicule choisi par le joueur 1 et le joueur 2
         self.circuit: Circuit | None = None
@@ -27,7 +27,29 @@ class GameModel:
 
     @property
     def selected_circuit(self) -> Circuit:
-        return self.circuits[self.selected_circuit_index]
+        if not self.circuits:
+            raise ValueError("Aucun circuit disponible dans self.circuits.")
+
+        code = self.selected_circuit_index
+
+        # 1. Recherche directe par numéro de niveau (ex. : 11, 12, 13, 21, 22...)
+        for circuit in self.circuits:
+            if getattr(circuit, "level", None) == code:
+                return circuit
+
+        # 2. Conversion d'un code de type XY (X = stage 1..3, Y = niveau 1..3) en index 0..8
+        stage = code // 10
+        sub_level = code % 10
+        if 1 <= stage <= 3 and 1 <= sub_level <= 3:
+            idx = (stage - 1) * 3 + (sub_level - 1)
+            if 0 <= idx < len(self.circuits):
+                return self.circuits[idx]
+
+        # 3. Accès direct si la valeur est déjà un index valide de la liste
+        if 0 <= code < len(self.circuits):
+            return self.circuits[code]
+
+        return self.circuits[0]
 
     @property
     def selected_vehicle(self) -> dict:

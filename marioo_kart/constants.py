@@ -1,5 +1,6 @@
 # Kart-Engine v2.3
 import numpy as np
+from model.bloc import Bloc, Boost, LigneArrivee
 
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
@@ -138,8 +139,76 @@ class Spawning_points:
     SPAWN_POINTS_DE_TEST = [
         (7, 1, 0.0, Types_car.CAR_1),
         (7, 1, 0.0, Types_car.CAR_2),
-
     ]
+    SPAWN_POINTS: dict[int, tuple[int, int, float, Types_car]] = {
+        11: [(7, 3, 0.0, Types_car.CAR_1),
+            (7, 2, 0.0, Types_car.CAR_2),
+            (6, 3, 0.0, Types_car.CAR_3),
+            (6, 2, 0.0, Types_car.CAR_4),],
+        12: [(0, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (0, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        13: [(2, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (2, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        21: [(0, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (0, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        22: [(0, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (0, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        23: [(7, 3, 0.0, Types_car.CAR_1),
+            (7, 2, 0.0, Types_car.CAR_2),
+            (6, 3, 0.0, Types_car.CAR_3),
+            (6, 2, 0.0, Types_car.CAR_4),],
+        31: [(2, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (2, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        32: [(2, 4, 270.0, Types_car.CAR_1),
+            (1, 4, 270.0, Types_car.CAR_2),
+            (2, 5, 270.0, Types_car.CAR_3),
+            (1, 5, 270.0, Types_car.CAR_4),],
+        33: [(7, 2, 0.0, Types_car.CAR_1),
+            (7, 1, 0.0, Types_car.CAR_2),
+            (6, 2, 0.0, Types_car.CAR_3),
+            (6, 1, 0.0, Types_car.CAR_4),],
+
+    }
+
+class Listes_blocs:
+    LISTES_DE_BLOCS: dict[int, list[Bloc]] = {
+        11: [LigneArrivee((540, 100, 10, 220)),
+            Boost((740, 350, 40, 180)),
+            Boost((600, 100, 40, 180)),],
+        12: [LigneArrivee((10, 250, 150, 10)),
+                Boost((830, 450, 180, 40)),
+                Boost((600, 10, 40, 180)),],
+        13: [LigneArrivee((10, 250, 300, 10)),
+                Boost((740, 550, 40, 180)),
+                Boost((800, 100, 40, 180)),],
+        21: [LigneArrivee((10, 250, 150, 10)),
+                Boost((740, 500, 40, 180)),],
+        22: [LigneArrivee((10, 250, 150, 10)),
+                Boost((830, 450, 180, 40)),
+                Boost((100, 450, 180, 180)),],
+        23: [LigneArrivee((540, 100, 10, 220)),
+                Boost((740, 400, 180, 40)),
+                Boost((600, 100, 40, 180)),],
+        31: [LigneArrivee((10, 250, 300, 10)),
+                Boost((740, 350, 40, 180)),
+                Boost((600, 50, 40, 180)),],
+        32: [LigneArrivee((10, 250, 300, 10)),
+                Boost((740, 350, 40, 180)),
+                Boost((600, 100, 40, 180)),],
+        33: [LigneArrivee((540, 10, 10, 220)),
+                Boost((740, 550, 40, 180)),
+                Boost((600, 10, 40, 180)),],
+    }
 
 class Circuit_levels:
     CIRCUIT_DE_TEST = {

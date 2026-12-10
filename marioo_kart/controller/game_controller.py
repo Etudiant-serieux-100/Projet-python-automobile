@@ -80,13 +80,23 @@ class GameController:
 
     def handle_circuit_select_key(self, key: int) -> None:  # On gère ici les touches du menu de sélection de circuit qu'on fait défiler aves les flèches haut/bas ou gauche/droite
         if key in (pygame.K_RIGHT, pygame.K_DOWN):
-            self.model.selected_circuit_index = (
-                self.model.selected_circuit_index + 1
-            ) % len(self.model.circuits)
+            val = self.model.selected_circuit_index + 1
+            if val % 10 > 3:
+                # Ex. : 14 -> (14 // 10 + 1) * 10 + 1 = 21
+                val = (val // 10 + 1) * 10 + 1
+            if val > 33:
+                val = 11
+            self.model.selected_circuit_index = val
+
         elif key in (pygame.K_LEFT, pygame.K_UP):
-            self.model.selected_circuit_index = (
-                self.model.selected_circuit_index - 1
-            ) % len(self.model.circuits)
+            val = self.model.selected_circuit_index - 1
+            if val % 10 < 1:
+                # Ex. : 20 -> (20 // 10 - 1) * 10 + 3 = 13
+                val = (val // 10 - 1) * 10 + 3
+            if val < 11:
+                val = 33
+            self.model.selected_circuit_index = val
+                 
         elif key == pygame.K_RETURN:
             self.model.state = GameState.VEHICLE_SELECT
         elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):

@@ -61,7 +61,7 @@ def sauvegarder_matrice(matrice: np.ndarray, chemin_sortie: str | Path) -> None:
 
 
 if __name__ == "__main__":  
-        i = 6
+        i = 8
         for j in range(8):
 
             base_dir_dessin = base_dir_dessin = Path("marioo_kart") / "model" / "Grids" / "Dessins"

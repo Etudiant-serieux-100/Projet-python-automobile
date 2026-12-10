@@ -6,7 +6,7 @@ class MusicPlayer:
     def __init__(
         self,
         stages_dir: str | Path = Path("marioo_kart") / "view" / "graphics" / "Stages",
-        volume: float = 0.5,
+        volume: float = 1,
     ):
         self.stages_dir = Path(stages_dir)
         self.volume = volume

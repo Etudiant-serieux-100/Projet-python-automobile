@@ -1,5 +1,5 @@
 # Kart-Engine v2.3
-from constants import Grids, Spawning_points, GRID_COLS, GRID_ROWS, TILE_SIZE
+from constants import Grids, Spawning_points, GRID_COLS, GRID_ROWS, TILE_SIZE, Listes_blocs
 from model.check_point import Checkpoint
 from model.bloc import Bloc, BlocDepart, Boost, LigneArrivee
 import numpy as np
@@ -130,6 +130,25 @@ def create_file_circuits() -> list[Circuit]:
         ],
     )
     return [stage_1]
+
+def create_file_circuits_tous(nb_de_joueurs: int = 2) -> list[Circuit]:
+    """Circuits dessinés à la main et convertis en .npy avec Image_vers_matrice.py."""
+    liste: list[Circuit] = []
+    for i in range(3):
+        for j in range(3):
+            k = i + 1
+            l = j + 1
+            stage = Circuit(
+                grid=Circuit.charger_grille_niveau(k * 10 + l),
+                checkpoints=Circuit.charger_checkpoints(k * 10 + l),
+                spawn_points=Spawning_points.SPAWN_POINTS[k * 10 + l][:nb_de_joueurs],
+                name=f"Stage {k} Level {l}",
+                level=k * 10 + l,
+                blocs=Listes_blocs.LISTES_DE_BLOCS[k * 10 + l],
+            )
+            liste.append(stage)
+
+    return liste
 
 
 def masque_cases(lignes: tuple[int, int], colonnes: tuple[int, int]) -> np.ndarray:
